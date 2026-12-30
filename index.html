@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Archive</title>
+<meta name="description" content="A personal YouTube archive that picks what to watch each day">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--teal:#0F5C6D;--blue:#1E7F98;--lemon:#F2D24B;--orange:#F39A1E;--on:#062f39;--mist:#e4eff2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--teal);font:500 16px/1.45 "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:112px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:23px;background:var(--mist);padding:0 18px;font-weight:650;cursor:pointer}
+button.main{background:var(--teal);color:#fff}
+button.bare{background:none;padding:0 8px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input,textarea,select{width:100%;min-height:50px;border:0;border-radius:16px;background:var(--mist);padding:12px 16px}
+textarea{resize:vertical;line-height:1.5}
+::placeholder{color:#3f6670;opacity:1}
+h1,h2,h3,p{margin:0}
+.wrap,main{max-width:600px;margin:auto;padding-inline:12px}
+.head{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:22px 10px 8px}
+h1{display:flex;align-items:center;gap:9px;font-size:clamp(28px,8.4vw,36px);line-height:1.05;font-weight:800;letter-spacing:-.045em}
+.logo{flex:none;width:1.2em;height:1.2em}
+nav{display:flex;gap:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;padding:0 11px;background:none;font-size:15px;white-space:nowrap}
+nav button[aria-current=page]{background:var(--teal);color:#fff}
+/* 겹친 색 카드 */
+.card{position:relative;border-radius:30px;padding:18px 18px 44px;margin-bottom:-32px;box-shadow:0 -5px 16px #062f3926}
+.stack>:last-child{padding-bottom:20px;margin-bottom:0}
+.c0{background:var(--teal);color:#fff}.c0 h3{color:var(--lemon)}
+.c1{background:var(--blue);color:#fff}
+.c2{background:var(--orange);color:var(--on)}
+.c3{background:var(--lemon);color:var(--on)}
+.pic{display:block;position:relative;width:100%;aspect-ratio:16/9;min-height:0;padding:0;border-radius:18px;overflow:hidden;background:#062f3933}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.go{position:absolute;right:14px;bottom:14px;width:60px;height:60px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+.bar{position:absolute;inset:auto 0 0;height:6px;background:#0006}.bar i{display:block;height:100%;background:var(--orange)}
+.row{display:grid;grid-template-columns:1fr minmax(150px,46%);gap:14px;align-items:start}
+.row .t{padding:2px 0 0 4px}
+.row h3{font-size:18px;line-height:1.28;font-weight:720;letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.by{font-size:14px;margin-top:5px}
+.by span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero .by{display:flex}.hero .by span+span{flex:none}.hero .by span+span::before{content:'·';margin-inline:5px}
+.note{font-size:14px;font-weight:700;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.box{position:relative}
+.more{flex:none;margin:0 -8px -10px auto;width:48px;height:44px;min-height:44px;padding:0;background:none}
+.more svg{display:block;margin:auto;width:22px;height:22px}
+.hero h3{font-size:26px;line-height:1.2;font-weight:780;letter-spacing:-.035em;padding-inline:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero .by,.hero .note{padding-inline:4px}.hero .pic{margin-top:14px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .main{flex:1}.hero .acts button:not(.main){background:#ffffff80}
+#stale{margin:14px 0 0;padding-bottom:20px;box-shadow:none}
+#stale>h3{font-size:22px;letter-spacing:-.03em}#stale .row{margin-top:14px}
+#stale .acts button:not(.main){background:#ffffff80}
+.find{display:grid;grid-template-columns:1fr 124px;gap:8px;margin-bottom:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 16px;padding:3px 12px}
+.chips button{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 16px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--lemon);color:var(--on)}
+.chips .line{background:none;box-shadow:inset 0 0 0 2px var(--mist)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tag{font-size:13px;font-weight:700;line-height:1;padding:7px 11px;border-radius:14px;background:#ffffff2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c2 .tag,.c3 .tag{background:#ffffff80}
+.hero .tag{display:block;width:fit-content;max-width:100%;margin:0 0 10px 4px}
+.tools{white-space:nowrap;display:flex;align-items:center}.icon{width:48px;height:48px;padding:0;background:none}.icon svg{display:block;margin:auto}
+#catlist{display:grid;gap:8px;margin-top:16px}
+.crow{display:grid;grid-template-columns:1fr auto auto;gap:4px;align-items:center}
+.crow button{padding:0 12px}
+#catnew{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
+#caterr{margin-top:10px;font-size:14px;font-weight:700}
+#cats{max-height:85dvh;overflow:auto}
+.empty{padding:28px 24px 34px!important}
+.empty h3{font-size:28px;line-height:1.2;font-weight:780;letter-spacing:-.035em}
+.empty p{margin-top:10px;max-width:34ch}
+#back{margin-top:36px;padding:0 10px;font-size:14px}
+#dock{position:fixed;inset:auto 0 0;background:#fff;padding-block:10px max(14px,env(safe-area-inset-bottom));z-index:5}
+#add{display:flex;gap:6px;background:var(--teal);border-radius:31px;padding:6px}
+#link{height:50px;min-height:50px;resize:none;white-space:nowrap;overflow:hidden;background:none;color:#fff;border-radius:25px;padding:13px 16px}
+#link::placeholder{color:#fff}
+#add button{flex:none;min-height:50px;min-width:92px;border-radius:25px;background:var(--lemon);color:var(--on)}
+dialog{color-scheme:light;width:min(100% - 24px,460px);border:0;border-radius:30px;background:#fff;color:var(--teal);padding:24px;margin:auto auto 14px}
+dialog::backdrop{background:#062f39b3}
+dialog h3{font-size:22px;line-height:1.3;font-weight:750;letter-spacing:-.03em}
+dialog label{display:block;margin-top:14px;font-size:14px}
+dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
+#asked{display:grid;gap:8px;margin-top:16px}
+#toast{position:fixed;inset:auto 12px 96px;margin:auto;max-width:480px;background:var(--on);color:#fff;border-radius:28px;padding:5px 8px 5px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;z-index:6}
+#toast button{background:none;color:var(--lemon);padding:0 12px;flex:none}
+#play{width:min(100%,960px);max-width:100%;max-height:100dvh;padding:0;margin:auto;overflow:auto;background:var(--lemon);color:var(--on)}
+#frame{aspect-ratio:16/9;background:#000}
+#frame iframe{display:block;width:100%;height:100%;border:0}
+#play .in{padding:18px 20px 22px}#play button:not(.main):not(.bare){background:#ffffff80}
+#perr{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--orange)}
+@media(orientation:landscape) and (max-height:520px){#play{width:100%;height:100dvh;border-radius:0}#frame{height:100dvh;width:100%;aspect-ratio:auto}}
+@media(min-width:760px){dialog{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="head"><h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="118" fill="#0F5C6D"/><g transform="translate(256 256) scale(1.2) translate(-256 -257)"><rect x="164" y="120" width="184" height="120" rx="30" fill="#1E7F98"/><rect x="144" y="160" width="224" height="130" rx="34" fill="#F39A1E" stroke="#0F5C6D" stroke-width="12"/><rect x="118" y="206" width="276" height="188" rx="42" fill="#F2D24B" stroke="#0F5C6D" stroke-width="12"/><path transform="translate(249 300) scale(1.12)" d="M-26-35.500v71a9 9 0 0 0 13.700 7.700l58-35.500a9 9 0 0 0 0-15.400l-58-35.500A9 9 0 0 0-26-35.500z" fill="#0F5C6D"/></g></svg>Archive</h1><div class="tools"><button class="bare" id="shuffle">Pick again</button><p class="by" id="count" style="margin:0"></p><button class="icon" id="find" aria-label="Search all videos"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 4 4"/></svg></button></div></div>
+ <nav aria-label="Views"><button data-tab="today">Today</button><button data-tab="todo">To watch</button><button data-tab="done">Watched</button><button data-tab="kept">Shelf</button></nav>
+</header>
+<main>
+ <section id="today" aria-label="Watch today">
+  <div class="stack" id="deck"></div>
+  <div class="card c2" id="stale" hidden></div>
+ </section>
+ <section id="lib" hidden>
+  <div class="find"><input id="q" type="search" placeholder="Search all videos" aria-label="Search all videos">
+  <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option></select></div>
+  <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  <div class="stack" id="list"></div>
+  <div id="back">Your list is saved only in this browser on this device. Back it up now and then.
+   <div class="acts"><button id="export">Save backup</button><button id="import">Load backup</button></div>
+   <input id="file" type="file" accept=".json,application/json" hidden></div>
+ </section>
+</main>
+<div id="dock"><div class="wrap"><form id="add">
+ <textarea id="link" rows="1" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off"></textarea>
+ <button id="save">Paste</button>
+</form></div></div>
+
+<dialog id="edit"><form method="dialog">
+ <h3>Video details</h3>
+ <label>Title<input id="etitle"></label>
+ <label>Category<select id="ecat"></select></label>
+ <label id="enewbox" hidden>New category name<input id="enew" maxlength="30" autocomplete="off"></label>
+ <label>Why do you want to watch it?<textarea id="enote" rows="2" placeholder="e.g. A good story to open class with"></textarea></label>
+ <label>Status<select id="estate"><option value="todo">To watch</option><option value="watching">Watching</option><option value="done">Watched</option><option value="kept">Shelf</option></select></label>
+ <div class="acts"><button class="main" value="ok">Save</button><button value="no">Cancel</button><button class="bare" value="del">Delete</button></div>
+</form></dialog>
+<dialog id="play" aria-labelledby="ptitle"><div id="frame"></div><div class="in">
+ <h3 id="ptitle"></h3><p class="by" id="pby"></p><p class="note" id="pnote"></p>
+ <p id="perr" role="alert" hidden>This video can't be played here. Open it in YouTube instead.</p>
+ <div class="acts"><button class="main" id="pdone">Watched</button><button id="pclose">Close</button><button class="bare" id="pout">Open in YouTube</button></div>
+</div></dialog>
+<dialog id="cats" aria-labelledby="catsh">
+ <h3 id="catsh">Categories</h3><div id="catlist"></div>
+ <form id="catnew"><input id="catname" maxlength="30" autocomplete="off" aria-label="New category name" placeholder="New category"><button class="main">Add</button></form>
+ <p id="caterr" role="alert" hidden></p>
+ <div class="acts"><button id="catsok">Done</button></div>
+</dialog>
+<dialog id="ask"><form method="dialog"><h3 id="askt"></h3>
+ <div id="asked"><button class="main" value="done">Yes, finished</button><button value="watching">Not yet</button><button value="kept">Not interested, shelve it</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='kkeonae.v1', DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const okId=v=>/^[\w-]{11}$/.test(v);
+let db={v:[],day:'',picks:[]}, tab='today', editing=null, opened=null, timer;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.v))db=d}catch{}
+let cat='';
+const fix=()=>{if(!Array.isArray(db.cats))db.cats=[];if(!Array.isArray(db.picks))db.picks=[]};fix();
+const catOf=x=>db.cats.find(c=>c.id===x.g);
+const norm=n=>String(n||'').trim().replace(/\s+/g,' ').slice(0,30);
+// 같은 이름이 있으면 그 카테고리를 쓰고, 없으면 새로 만든다
+const makeCat=n=>{n=norm(n);if(!n)return null;let c=db.cats.find(c=>c.name.toLowerCase()===n.toLowerCase());if(!c)db.cats.push(c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n});return c};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch{toast('Couldn\'t save. Check your browser\'s storage.');return false}};
+const get=id=>db.v.find(x=>x.id===id);
+const active=x=>x.s==='todo'||x.s==='watching';
+
+// 글 안에서 유튜브 영상 ID를 전부 찾는다 (카톡 대화를 통째로 붙여도 됨)
+function ids(text){
+ const out=[];
+ for(let u of String(text).match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\/[^\s<>"']+/gi)||[]){
+  try{
+   u=new URL(/^http/i.test(u)?u:'https://'+u);
+   const h=u.hostname.toLowerCase(), p=u.pathname.split('/').filter(Boolean);
+   if(!/(^|\.)(youtube\.com|youtu\.be)$/.test(h))continue;
+   const id=(h.endsWith('youtu.be')?p[0]:u.searchParams.get('v')||(/^(shorts|live|embed|v)$/.test(p[0])?p[1]:'')||'').slice(0,11);
+   if(okId(id)&&!out.includes(id))out.push(id);
+  }catch{}
+ }
+ return out;
+}
+
+function toast(msg,label,fn){
+ const t=$('toast'),b=t.lastElementChild;clearTimeout(timer);
+ t.firstElementChild.textContent=msg;b.textContent=label||'';b.hidden=!label;
+ b.onclick=()=>{t.hidden=true;fn?.()};t.hidden=false;timer=setTimeout(()=>t.hidden=true,6000);
+}
+
+function add(text){
+ const found=ids(text);
+ if(!found.length){toast('No YouTube video link found.');return false}
+ const before=JSON.stringify(db),fresh=[];let again=0;
+ for(const id of found){
+  const old=get(id);
+  if(old){again++;if(!active(old)){old.s='todo';old.at=Date.now()}}
+  else{const x={id,t:'',c:'',n:'',g:tab!=='today'&&db.cats.some(c=>c.id===cat)?cat:'',s:'todo',at:Date.now(),made:Date.now()};db.v.push(x);fresh.push(x)}
+ }
+ if(!store()){db=JSON.parse(before);return false}
+ draw();fresh.forEach((x,i)=>setTimeout(()=>meta(x.id),i*150));
+ if(!fresh.length)toast(again>1?'These videos are already saved.':'This video is already saved.');
+ else if(fresh.length===1)toast('Saved.',fresh[0].g?'Edit':'Add category',()=>edit(fresh[0].id));
+ else toast(`Saved ${fresh.length} videos.`+(again?` ${again} already saved.`:''));
+ navigator.storage?.persist?.();
+ return true;
+}
+
+// 제목과 채널 이름: 내 서버 → 유튜브 → 공개 서비스 순서로 시도
+async function meta(id){
+ const w=encodeURIComponent('https://www.youtube.com/watch?v='+id);
+ for(const u of ['api/meta?v='+id,'https://www.youtube.com/oembed?format=json&url='+w,'https://noembed.com/embed?url='+w]){
+  try{
+   const r=await fetch(u,{signal:AbortSignal.timeout(7000)});if(!r.ok)continue;
+   const d=await r.json();if(!d.title)continue;
+   const x=get(id);if(!x)return;
+   if(!x.t)x.t=String(d.title);x.c=String(d.author_name||'');store();
+   if(!$('edit').open||editing!==id)draw();else if(!$('etitle').value)$('etitle').value=x.t;
+   return;
+  }catch{}
+ }
+}
+
+function choose(force){
+ const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+ if(force||db.day!==day){db.day=day;db.seen=force?db.picks.slice():[];db.picks=[]}
+ db.picks=db.picks.filter(id=>{const x=get(id);return x&&(active(x)||x.doneDay===day)});
+ let pool=db.v.filter(x=>active(x)&&!db.picks.includes(x.id));
+ const freshPool=pool.filter(x=>!(db.seen||[]).includes(x.id));
+ pool=[...freshPool.sort(()=>Math.random()-.5),...pool.filter(x=>!freshPool.includes(x))];
+ // 보던 영상 먼저, 그다음 가장 오래 기다린 영상, 나머지는 무작위
+ const take=x=>{if(x&&db.picks.length<3&&!db.picks.includes(x.id))db.picks.push(x.id)};
+ if(!db.picks.length){take(pool.find(x=>x.s==='watching'));take((freshPool.length?freshPool.slice():pool.slice()).sort((a,b)=>a.at-b.at)[0])}
+ pool.forEach(take);store();
+}
+
+const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'Saved today':d===1?'Saved yesterday':`Saved ${d} days ago`};
+const place=x=>tab!=='today'&&$('q').value.trim()&&!active(x)?{done:'Watched',kept:'Shelf'}[x.s]:'';
+const name=x=>esc(x.t||'Untitled video');
+const left=x=>place(x)||(x.s==='watching'&&x.p&&x.d>x.p?Math.max(1,Math.round((x.d-x.p)/60))+' min left':x.s==='watching'?'Watching':ago(x.made));
+const pic=(x,big)=>`<button class="pic" data-do="open" data-id="${x.id}" aria-label="Watch ${name(x)}"><img alt="" src="https://i.ytimg.com/vi/${x.id}/${big?'maxresdefault':'mqdefault'}.jpg">${big?'<span class="go"><svg width="22" height="22" viewBox="0 0 20 20" fill="#F2D24B"><path d="M5 2.800v14.400a1 1 0 0 0 1.500.9l11.500-7.200a1 1 0 0 0 0-1.800L6.500 1.900A1 1 0 0 0 5 2.800z"/></svg></span>':''}${x.s==='watching'&&x.p&&x.d>0?`<span class="bar"><i style="width:${Math.min(100,x.p/x.d*100).toFixed(1)}%"></i></span>`:''}</button>`;
+const info=x=>`<p class="by">${x.c?`<span>${esc(x.c)}</span>`:''}<span>${left(x)}</span></p>${x.n?`<p class="note">${esc(x.n)}</p>`:''}`;
+const tag=x=>{const c=catOf(x);return c?`<span class="tag">${esc(c.name)}</span>`:''};
+const row=(x,i)=>`<article class="card c${i%4}"><div class="row"><div class="t"><h3>${name(x)}</h3>${info(x)}</div><div class="box">${pic(x)}<div class="foot">${tag(x)}<button class="more" data-do="edit" data-id="${x.id}" aria-label="Edit ${name(x)}"><svg viewBox="0 0 20 20" fill="currentColor"><circle cx="3.500" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.500" cy="10" r="1.8"/></svg></button></div></div></div></article>`;
+const front=x=>`<article class="card c3 hero">${tag(x)}<h3>${name(x)}</h3>${info(x)}${pic(x,1)}<div class="acts"><button class="main" data-do="open" data-id="${x.id}">${x.s==='watching'?'Continue':'Watch now'}</button><button data-do="done" data-id="${x.id}">Watched</button><button data-do="edit" data-id="${x.id}">Edit</button></div></article>`;
+const empty=(h,p)=>`<div class="card c3 empty"><h3>${h}</h3><p>${p}</p></div>`;
+
+function draw(){
+ const n=db.v.filter(active).length;
+ document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.tab==='todo')b.textContent='To watch'+(n?' '+n:'')});
+ $('today').hidden=tab!=='today';$('lib').hidden=tab==='today';$('count').hidden=tab==='today';$('shuffle').hidden=tab!=='today'||n<4;
+ if(tab==='today'){
+  choose();
+  const p=db.picks.map(get).filter(active);
+  // 첫 번째 추천이 맨 앞(아래) 카드로 온다
+  $('deck').innerHTML=p.length?p.slice(1).reverse().map(row).join('')+front(p[0])
+   :db.picks.length?empty("You finished today's picks.",'Want more? Choose one from To watch. New picks arrive tomorrow.')
+   :empty('Start with the links in your chat','Paste one link, or a whole conversation. Only the YouTube videos are saved.');
+  const old=db.v.filter(x=>x.s==='todo'&&Date.now()-x.at>30*DAY).sort((a,b)=>a.at-b.at),x=old[0];
+  $('stale').hidden=!x;
+  if(x)$('stale').innerHTML=`<h3>Still want to watch this?</h3><p>${old.length} ${old.length===1?'video has':'videos have'} been waiting over 30 days.</p><div class="row"><div class="t"><h3>${name(x)}</h3>${info(x)}</div>${pic(x)}</div><div class="acts"><button class="main" data-do="again" data-id="${x.id}">Keep it</button><button data-do="keep" data-id="${x.id}">Shelve it</button></div>`;
+ }else{
+  const q=$('q').value.trim().normalize('NFC').toLowerCase(),here=db.v.filter(x=>tab==='todo'?active(x):x.s===tab);
+  if(cat!=='-'&&!db.cats.some(c=>c.id===cat))cat='';
+  // 검색어가 있으면 상태와 상관없이 모든 영상에서 찾는다. 띄어 쓴 단어는 모두 들어 있어야 한다
+  const pool=q?db.v:here,inCat=(x,c)=>!c||(c==='-'?!catOf(x):x.g===c),words=q.split(/\s+/);
+  const text=x=>[x.t,x.c,x.n,catOf(x)?.name].join(' ').normalize('NFC').toLowerCase();
+  const hit=pool.filter(x=>{const t=text(x);return words.every(w=>t.includes(w))}),all=hit.filter(x=>inCat(x,cat));
+  const chip=(id,n)=>`<button data-cat="${id}" aria-pressed="${cat===id}">${esc(n)} ${hit.filter(x=>inCat(x,id)).length}</button>`;
+  $('chips').innerHTML=(db.cats.length?chip('','All')+db.cats.map(c=>chip(c.id,c.name)).join('')+chip('-','No category'):'')+`<button class="line" data-cat="edit">${db.cats.length?'Edit categories':'+ New category'}</button>`;
+  const v=all.slice().sort((a,b)=>$('sort').value==='new'?b.made-a.made:a.made-b.made);
+  $('count').textContent=all.length+(all.length===1?' video':' videos');
+  $('list').innerHTML=v.map(row).join('')||(q?empty('No matches',cat?'Try another word, or choose All.':'Try another word.'):cat?empty('Nothing in this category','Paste a link here to save it to this category.'):empty('Nothing here yet',{todo:'Videos you save appear here.',done:'Videos you finish appear here.',kept:"Put videos here when you don't plan to watch them soon."}[tab]));
+ }
+}
+// 큰 썸네일이 없는 영상은 유튜브가 120px 회색 그림을 준다 → 작은 썸네일로 교체
+const swap=e=>{const i=e.target;if(i.tagName!=='IMG')return;if(e.type==='error'||i.naturalWidth===120){if(i.src.includes('maxres'))i.src=i.src.replace('maxresdefault','hqdefault');else if(e.type==='error')i.style.visibility='hidden'}};
+addEventListener('load',swap,true);addEventListener('error',swap,true);
+
+function move(id,s,msg){
+ const x=get(id);if(!x)return;const was={...x},d=new Date();
+ x.s=s;x.at=Date.now();if(s==='done')x.doneDay=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+ store();draw();if(msg)toast(msg,'Undo',()=>{const y=get(id);if(y){Object.assign(y,was);store();draw()}});
+}
+// 앱 안에서 재생: 유튜브 공식 플레이어. 보던 위치를 5초마다 기억한다
+let api,player,playing,tick;
+const loadApi=()=>api??=new Promise((ok,no)=>{
+ window.onYouTubeIframeAPIReady=ok;
+ const c=document.createElement('script');c.src='https://www.youtube.com/iframe_api';c.onerror=()=>{api=null;no()};document.head.append(c);
+});
+function mark(){
+ const x=get(playing);let t=0;try{t=Math.floor(player?.getCurrentTime?.()||0)}catch{}
+ if(!x||t<5)return;
+ x.p=t;try{x.d=Math.floor(player.getDuration())||x.d||0}catch{}if(x.s==='todo'){x.s='watching';x.at=Date.now()}store();
+}
+function play(id){
+ const x=get(id);if(!x)return;
+ if(!/^https?:$/.test(location.protocol))return open_(id);
+ playing=id;player=null;
+ $('ptitle').textContent=x.t||'Untitled video';$('pby').textContent=x.c;$('pnote').textContent=x.n;$('perr').hidden=true;
+ const f=document.createElement('iframe'),from=x.s==='watching'&&x.p?x.p:0;
+ f.title=x.t||'YouTube video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+ f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}`;
+ $('frame').replaceChildren(f);$('play').showModal();
+ loadApi().then(()=>{
+  if(playing!==id||!f.isConnected)return;
+  player=new YT.Player(f,{events:{
+   onStateChange:e=>{if(playing!==id)return;if(e.data===0)finish();else if(e.data===2)mark()},
+   onError:()=>{if(playing===id)$('perr').hidden=false}}});
+  tick=setInterval(mark,5000);
+ }).catch(()=>{});
+}
+function finish(){const id=playing;playing=null;$('play').close();const x=get(id);if(x)x.p=0;move(id,'done','Moved to Watched.')}
+$('play').onclose=()=>{mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
+$('pdone').onclick=finish;$('pclose').onclick=()=>$('play').close();
+$('pout').onclick=()=>{const id=playing;$('play').close();open_(id)};
+
+function open_(id){
+ opened=id;try{sessionStorage.setItem('opened',id)}catch{}
+ const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.click();
+}
+function comeBack(){
+ if(document.visibilityState!=='visible')return;
+ if(!opened)try{opened=sessionStorage.getItem('opened')}catch{}
+ const x=opened&&get(opened);
+ if(!x||x.s==='done'||x.s==='kept'){opened=null;draw();return}
+ if($('ask').open||$('edit').open||$('play').open)return;
+ $('askt').textContent='Did you finish '+(x.t?'“'+x.t+'”':'this video')+'?';$('ask').returnValue='';$('ask').showModal();
+}
+$('ask').onclose=()=>{const r=$('ask').returnValue,id=opened;opened=null;try{sessionStorage.removeItem('opened')}catch{}
+ if(r)move(id,r,{done:'Moved to Watched.',kept:'Moved to Shelf.'}[r])};
+document.addEventListener('visibilitychange',comeBack);
+
+function edit(id){const x=get(id);if(!x)return;editing=id;$('etitle').value=x.t;$('enote').value=x.n;$('ecat').innerHTML='<option value="">No category</option>'+db.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+'<option value="+">+ New category</option>';$('ecat').value=catOf(x)?x.g:'';$('enew').value='';$('enewbox').hidden=true;$('estate').value=x.s;$('edit').returnValue='';$('edit').showModal()}
+$('edit').onclose=()=>{
+ const r=$('edit').returnValue,x=get(editing);if(!x)return;
+ if(r==='ok'){x.t=$('etitle').value.trim();x.n=$('enote').value.trim();x.g=$('ecat').value==='+'?makeCat($('enew').value)?.id||'':$('ecat').value;if($('estate').value!==x.s)move(x.id,$('estate').value);store();draw()}
+ else if(r==='del'){const i=db.v.indexOf(x);db.v.splice(i,1);store();draw();toast('Deleted.','Undo',()=>{if(!get(x.id))db.v.splice(i,0,x);store();draw()})}
+ else draw();
+};
+$('ecat').onchange=()=>{const n=$('ecat').value==='+';$('enewbox').hidden=!n;if(n)$('enew').focus()};
+
+// 카테고리 관리
+const catErr=m=>{$('caterr').textContent=m||'';$('caterr').hidden=!m};
+function drawCats(){
+ $('catlist').innerHTML=db.cats.map((c,i)=>`<div class="crow"><input id="name-${c.id}" data-name="${c.id}" maxlength="30" autocomplete="off" aria-label="Rename ${esc(c.name)}" value="${esc(c.name)}"><button class="bare" data-up="${i}" aria-label="Move ${esc(c.name)} up" ${i?'':'disabled style="opacity:.3"'}><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button><button class="bare" data-del="${c.id}">Delete</button></div>`).join('')||'<p>Make your own, such as Work, Cooking or Travel.</p>';
+}
+$('catlist').onchange=e=>{
+ const c=db.cats.find(c=>c.id===e.target.dataset.name);if(!c)return;const n=norm(e.target.value);
+ if(!n||db.cats.some(o=>o!==c&&o.name.toLowerCase()===n.toLowerCase())){catErr(n?`You already have “${n}”.`:'A category needs a name.');e.target.value=c.name;return}
+ catErr();c.name=e.target.value=n;store();
+};
+$('catlist').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;catErr();
+ if(b.dataset.up){const i=+b.dataset.up;[db.cats[i-1],db.cats[i]]=[db.cats[i],db.cats[i-1]];store();drawCats()}
+ else if(b.dataset.del){
+  const i=db.cats.findIndex(c=>c.id===b.dataset.del),c=db.cats[i],n=db.v.filter(x=>x.g===c.id).length;
+  if(n&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';catErr(`${n} ${n===1?'video':'videos'} will move to No category. Nothing is deleted from your list.`);return}
+  db.cats.splice(i,1);db.v.forEach(x=>{if(x.g===c.id)x.g=''});store();drawCats();
+ }
+};
+$('catnew').onsubmit=e=>{
+ e.preventDefault();const n=norm($('catname').value);if(!n)return;
+ if(db.cats.some(c=>c.name.toLowerCase()===n.toLowerCase())){catErr(`You already have “${n}”.`);return}
+ catErr();makeCat(n);store();$('catname').value='';drawCats();$('catname').focus();
+};
+$('catsok').onclick=()=>$('cats').close();$('cats').onclose=()=>draw();
+$('chips').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cat==='edit'){catErr();$('catname').value='';drawCats();$('cats').showModal();return}
+ cat=b.dataset.cat;const l=$('chips').scrollLeft;draw();$('chips').scrollLeft=l;
+};
+$('find').onclick=()=>{if(tab==='today'){tab='todo';cat='';draw()}$('q').focus();scrollTo(0,0)};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do],[data-tab]');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;$('q').value='';draw();scrollTo(0,0);return}
+ const id=b.dataset.id;
+ ({open:()=>play(id),edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
+});
+const label=()=>$('save').textContent=$('link').value.trim()?'Save':'Paste';
+$('link').oninput=label;
+$('link').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('add').requestSubmit()}};
+$('link').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(ids(t).length){e.preventDefault();if(add(t))$('link').value='';label()}});
+$('add').onsubmit=async e=>{
+ e.preventDefault();let t=$('link').value;
+ if(!t.trim()){try{t=await navigator.clipboard.readText()}catch{$('link').focus();toast('Press and hold the box to paste.');return}}
+ if(add(t))$('link').value='';label();
+};
+$('shuffle').onclick=()=>{choose(true);draw()};
+$('q').oninput=$('sort').onchange=draw;
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='archive-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ try{
+  const d=JSON.parse(await $('file').files[0].text());let n=0;if(!Array.isArray(d.v))throw 0;
+  const map=new Map((Array.isArray(d.cats)?d.cats:[]).map(c=>[c?.id,makeCat(c?.name)?.id||'']));
+  for(const x of d.v)if(x&&okId(x.id)&&!get(x.id)){db.v.push({id:x.id,t:String(x.t||''),c:String(x.c||''),n:String(x.n||''),g:map.get(x.g)||'',p:+x.p||0,d:+x.d||0,s:['todo','watching','done','kept'].includes(x.s)?x.s:'todo',at:+x.at||Date.now(),made:+x.made||Date.now()});n++}
+  store();draw();toast(`Loaded ${n} ${n===1?'video':'videos'}.`);
+ }catch{toast('That isn\'t an Archive backup file.')}
+ $('file').value='';
+};
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){db=JSON.parse(e.newValue);fix();if(!$('edit').open&&!$('cats').open)draw()}});
+
+// 유튜브 '공유' 버튼에서 들어온 링크
+const share=new URLSearchParams(location.search),sent=['url','text','title'].map(k=>share.get(k)||'').join(' ').trim();
+draw();
+if(sent){history.replaceState(null,'',location.pathname);add(sent)}
+db.v.filter(x=>!x.t).slice(0,20).forEach((x,i)=>{if(!sent||Date.now()-x.made>3000)setTimeout(()=>meta(x.id),i*200)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
