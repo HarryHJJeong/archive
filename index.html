@@ -121,6 +121,7 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 #asked{display:grid;gap:8px;margin-top:16px}
 #toast{position:fixed;inset:auto 12px 96px;margin:auto;max-width:480px;background:var(--on);color:#fff;border-radius:28px;padding:5px 8px 5px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;z-index:6}
 #toast button{background:none;color:var(--lemon);padding:0 12px;flex:none}
+#play:focus{outline:0}
 #play{width:min(100%,960px);max-width:100%;max-height:100dvh;padding:0;margin:auto;overflow:auto;background:var(--lemon);color:var(--on)}
 #frame{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
 #touch{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -149,6 +150,60 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 #perr{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--orange)}
 @media(orientation:landscape) and (max-height:520px){#play{width:100%;height:100dvh;border-radius:0}#frame{height:100dvh;width:100%;aspect-ratio:auto}}
 @media(min-width:760px){dialog{margin:auto}}
+.desk{display:none}
+/* PC 화면 (Lobby): 폭 1024px 이상에서만 적용. 모바일 화면은 위의 규칙 그대로 */
+@media(min-width:1024px){
+ body{--g:clamp(28px,3.4vw,56px);position:relative;padding-bottom:56px}
+ body::before{content:"";position:absolute;inset:0 0 auto;height:92px;background:var(--lemon);z-index:-1}
+ body[data-tab=today].lob::before{height:clamp(450px,38vw,560px)}
+ .desk{display:revert}
+ header.wrap,main{max-width:1600px;padding-inline:var(--g)}
+ header.wrap{display:flex;align-items:center;gap:clamp(14px,2vw,32px);height:92px;padding-right:calc(var(--g) + clamp(250px,24vw,340px) + 16px)}
+ .head{display:contents}h1{font-size:34px;flex:none}.tools{order:3;margin-left:auto}#shuffle,#count{display:none}
+ nav{order:2;margin:0;gap:clamp(12px,1.5vw,26px);overflow:visible}
+ nav button{flex:none;min-height:44px;padding:0;border-radius:0;font-size:16px;font-weight:700;border-block:3px solid transparent}
+ nav button[aria-current=page]{background:none;color:var(--teal);border-bottom-color:var(--teal)}
+ nav button:hover{border-bottom-color:#0f5c6d55}
+ #dock{position:absolute;inset:18px max(var(--g),calc((100% - 1600px)/2 + var(--g))) auto auto;width:clamp(250px,24vw,340px);background:none;padding:0}
+ #dock .wrap{padding:0}#add{background:#fff;padding:5px}#link{height:46px;min-height:46px;padding:11px 14px;color:var(--on)}#link::placeholder{color:#3f6670}
+ #add button{background:var(--teal);color:#fff;min-height:46px;min-width:80px;padding:0 14px}
+ #toast{inset:auto 0 28px}
+ main{padding-top:28px}#today{display:flex;flex-direction:column}.lob #today{margin-top:-14px}
+ #app{order:3;margin:36px 0 0;grid-template-columns:1fr auto;align-items:center}#stale{order:2;width:min(100%,680px);margin-top:36px}
+ #lhero{display:grid;grid-template-columns:1fr 1.62fr;gap:clamp(28px,3vw,48px);align-items:center;color:var(--on)}
+ #lhero h2{font-size:clamp(32px,3.7vw,60px);line-height:1.08;font-weight:800;letter-spacing:-.045em;color:var(--teal);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em}
+ #lhero h2.long{font-size:clamp(28px,2.9vw,46px)}
+ #lhero .by{font-size:18px;font-weight:600;margin-top:16px}#lhero .by span{display:inline}#lhero .by span+span::before{content:", "}
+ #lhero .note{font-size:17px;font-weight:500;max-width:36ch}#lhero .tag{display:inline-block;margin-bottom:14px;background:#ffffff80}
+ #lhero .acts{margin-top:24px}#lhero .acts button{white-space:nowrap;min-height:54px;border-radius:27px;padding:0 22px}#lhero .acts button:not(.main){background:#ffffff90}
+ #lhero .acts .main{font-size:18px;padding:0 28px}
+ #lhero .pic{border-radius:32px;max-height:560px}#lhero .go{width:76px;height:76px;right:22px;bottom:22px}#lhero .bar{height:8px}
+ #lrows{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(28px,3vw,44px);margin-top:34px;align-items:start}#lrows.one{grid-template-columns:1fr}
+ .lh{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;margin-bottom:14px}.lh h2{font-size:26px;font-weight:760;letter-spacing:-.03em;flex:none}
+ .lh>button{flex:none;white-space:nowrap}.lh .chips{flex-wrap:nowrap;margin:0;padding:3px 0;margin-left:auto}.lh .chips button{min-height:38px;padding:0 14px}
+ .lg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.one .lg3{grid-template-columns:repeat(4,minmax(0,1fr))}.lg3>.empty{grid-column:1/-1}
+ .ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .ls .pic{aspect-ratio:9/15;border-radius:22px}.ls .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 50%,#000c)}
+ .ls b{position:absolute;inset:auto 13px 13px;z-index:1;color:#fff;font-size:15px;line-height:1.28;text-align:left;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ /* 목록 카드: 썸네일이 위로 */
+ #list.stack,#clist.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+ #list.stack>.empty,#clist.stack>.empty{grid-column:1/-1;max-width:560px}
+ .stack>.card,.stack>:last-child,.lg3 .card{margin:0;padding:10px 10px 8px;border-radius:28px;box-shadow:none}
+ .stack>.empty,.lg3>.empty,#deck>.empty{padding:32px!important;border-radius:28px}
+ .stack>.ch{padding:20px!important}
+ .stack .row,.lg3 .row{align-items:stretch;display:flex;flex-direction:column;gap:0;height:100%}
+ .stack .box,.lg3 .box{display:contents}.stack .box .pic,.lg3 .box .pic{order:1;border-radius:20px}
+ .stack .t,.lg3 .t{order:2;padding:12px 8px 0}.stack .foot,.lg3 .foot{order:3;margin-top:auto;padding:6px 8px 0;min-height:46px}
+ .stack .more,.lg3 .more{margin:0 -10px 0 auto}
+ .shorts{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+ .find{grid-template-columns:minmax(0,520px) 140px}.chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}
+ #chead{grid-template-columns:auto 1fr auto;padding:18px 22px}#chead .acts{grid-column:auto}
+ .pic img{transition:transform .25s}.pic:hover img{transform:scale(1.04)}
+ #play:not(.sh){width:min(94vw,calc((100dvh - 250px)*16/9));max-width:1500px}#play:not(.sh) .in{display:grid;grid-template-columns:1fr auto;column-gap:32px;padding:18px 26px 22px}
+ #play:not(.sh) .in>*{grid-column:1}#play:not(.sh) .acts{grid-column:2;grid-row:1/4;margin:0;justify-content:flex-end;align-content:start;max-width:400px}
+ #play:not(.sh) #ccrow{grid-column:2;grid-row:4/6;justify-content:flex-end;margin-top:12px}
+ #play.sh #frame:not(:fullscreen){width:min(100%,calc((100dvh - 128px)*9/16));margin-inline:auto}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -161,6 +216,7 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
  <section id="today" aria-label="Watch today">
   <div id="app" hidden><div><h3>Use Orbite like an app</h3><p id="appt">No address bar, with its own icon on your home screen.</p></div>
    <div class="acts"><button class="main" id="install">Install</button><button id="fullapp">Full screen</button><button class="bare" id="later">Not now</button></div></div>
+  <div id="lhero" class="desk" hidden></div><div id="lrows" class="desk" hidden></div>
   <div class="stack" id="deck"></div>
   <div class="card c2" id="stale" hidden></div>
  </section>
@@ -190,7 +246,7 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
  <label>Status<select id="estate"><option value="todo">To watch</option><option value="watching">Watching</option><option value="done">Watched</option><option value="kept">Shelf</option></select></label>
  <div class="acts"><button class="main" value="ok">Save</button><button value="no">Cancel</button><button class="bare" value="del">Delete</button></div>
 </form></dialog>
-<dialog id="play" aria-labelledby="ptitle"><div id="frame"></div><div class="in">
+<dialog id="play" tabindex="-1" autofocus aria-labelledby="ptitle"><div id="frame"></div><div class="in">
  <h3 id="ptitle"></h3><p class="by" id="pby"></p><p class="note" id="pnote"></p>
  <p id="perr" role="alert" hidden>This video can't be played here. Open it in YouTube instead.</p>
  <div id="ccrow" role="group" aria-label="Captions"><b>Captions</b><button type="button" data-cc="off">Off</button><button type="button" data-cc="en">English</button><button type="button" data-cc="ko">Korean</button></div><p class="by" id="ccmsg" role="status" hidden></p>
@@ -402,7 +458,32 @@ $('chs').onclick=e=>{
 $('keyd').onclose=()=>{if($('keyd').returnValue!=='ok')return;try{const v=$('ykey').value.trim();v?localStorage.setItem('orbite.key',v):localStorage.removeItem('orbite.key')}catch{}if(chan)load(chan)};
 const keep=x=>{const o={...x,at:Date.now(),made:Date.now()};db.v.push(o);store();draw();return o};
 
+const wide=matchMedia('(min-width:1024px)'),desk=()=>wide.matches;
+wide.addEventListener('change',()=>draw());
+// PC 첫 화면: 큰 오늘의 영상 + 볼 영상 + 쇼츠
+function lobby(p){
+ const all=db.v.filter(long),sh=db.v.filter(x=>active(x)&&x.sh).sort((a,b)=>b.made-a.made),x=p[0],on=desk()&&!!(x||sh.length);
+ document.body.classList.toggle('lob',on&&!!x);$('lhero').hidden=!on||!x;$('lrows').hidden=!on;$('deck').hidden=on&&!!x;
+ if(!on)return false;
+ if(x)$('lhero').innerHTML=`<div>${tag(x)}<h2 class="${(x.t||'').length>34?'long':''}">${name(x)}</h2>${info(x)}<div class="acts"><button class="main" data-do="open" data-id="${x.id}">${x.s==='watching'?'Continue':'Watch now'}</button><button data-do="done" data-id="${x.id}">Watched</button><button data-do="edit" data-id="${x.id}">Edit</button>${all.length>3?'<button data-lob="again">Pick again</button>':''}</div></div>${pic(x,1)}`;
+ if(cat!=='-'&&!db.cats.some(c=>c.id===cat))cat='';
+ const inCat=x=>!cat||(cat==='-'?!catOf(x):x.g===cat),picks=p.slice(1).map(x=>x.id);
+ const v=all.filter(y=>y!==x&&inCat(y)).sort((a,b)=>picks.includes(b.id)-picks.includes(a.id)||b.made-a.made),max=sh.length?6:8;
+ const chips=db.cats.length?`<div class="chips">${[['','All'],...db.cats.map(c=>[c.id,c.name])].slice(0,6).map(([i,n])=>`<button data-lcat="${i}" aria-pressed="${cat===i}">${esc(n)}</button>`).join('')}</div>`:'';
+ $('lrows').className='desk'+(sh.length?'':' one');
+ $('lrows').innerHTML=`<section><div class="lh"><h2>To watch</h2>${chips}<button class="bare" data-lob="todo">See all ${all.length}</button></div><div class="lg3">${v.slice(0,max).map(row).join('')||empty(cat?'Nothing in this category':'Nothing else to watch','Paste a link at the top to add more.')}</div></section>`
+  +(sh.length?`<section><div class="lh"><h2>Shorts</h2><button class="bare" data-lob="shorts">See all ${sh.length}</button></div><div class="ls">${sh.slice(0,6).map(y=>`<button class="pic" data-do="open" data-id="${y.id}" aria-label="Watch ${name(y)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${y.id}/oardefault.jpg"><b>${name(y)}</b></button>`).join('')}</div></section>`:'');
+ return !!x;
+}
+$('today').addEventListener('click',e=>{
+ const b=e.target.closest('[data-lob],[data-lcat]');if(!b)return;
+ if(b.dataset.lcat!==undefined){cat=b.dataset.lcat;draw()}
+ else if(b.dataset.lob==='again'){choose(true);draw()}
+ else{tab=b.dataset.lob;$('q').value='';draw();scrollTo(0,0)}
+});
+
 function draw(){
+ document.body.dataset.tab=tab;
  const n=db.v.filter(long).length,ns=db.v.filter(x=>active(x)&&x.sh).length;
  document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.tab==='todo')b.textContent='To watch'+(n?' '+n:'');if(b.dataset.tab==='shorts')b.textContent='Shorts'+(ns?' '+ns:'')});
  $('today').hidden=tab!=='today';$('chs').hidden=tab!=='channels';$('lib').hidden=tab==='today'||tab==='channels';$('count').hidden=tab==='today';$('shuffle').hidden=tab!=='today'||n<4;
@@ -410,6 +491,7 @@ function draw(){
   choose();
   const p=db.picks.map(get).filter(active);
   // 첫 번째 추천이 맨 앞(아래) 카드로 온다
+  lobby(p);
   $('deck').innerHTML=p.length?p.slice(1).reverse().map(row).join('')+front(p[0])
    :db.picks.length?empty("You finished today's picks.",'Want more? Choose one from To watch. New picks arrive tomorrow.')
    :db.v.length?empty('No videos for today','Paste a link to add one.'+(ns?' Your shorts are in the Shorts tab.':''))
@@ -506,7 +588,9 @@ function touchLayer(){
   // 이어서 계속 두드리면 20초, 30초로 늘어난다
   if(last.side===side&&now-last.at<(sum?650:300)){clearTimeout(one);last={at:now,side};jump(side);return}
   last={at:now,side};if(sum){sum=0}
-  clearTimeout(one);one=setTimeout(()=>{let st=1;try{st=player.getPlayerState()}catch{}show(st===2||!$('ui').classList.contains('on'))},300);
+  clearTimeout(one);one=setTimeout(()=>{let st=1;try{st=player.getPlayerState()}catch{}
+   if(e.pointerType==='mouse'){try{st===2?player.playVideo():player.pauseVideo()}catch{}show(true);return}
+   show(st===2||!$('ui').classList.contains('on'))},300);
  };
  l.onpointerdown=e=>{if(!e.isPrimary){from=null;return}from={x:e.clientX,y:e.clientY,at:Date.now()};try{l.setPointerCapture(e.pointerId)}catch{}};
  l.onpointermove=e=>{if(!from||!e.isPrimary)return;const dy=e.clientY-from.y;if(isReel()){if(Math.abs(dy)>8&&!moving)reelDrag(dy);return}const ok=full()===$('frame')?dy>0:dy<0;vid().style.transform=ok&&Math.abs(dy)>8?`translateY(${Math.max(-40,Math.min(40,dy*.3))}px)`:''};
@@ -522,6 +606,7 @@ function touchLayer(){
   if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.2){dy>0?leaveFull():goFull();return}
   if(Math.hypot(dx,dy)<14)tap(e);
  };
+ $('frame').onpointermove=e=>{if(e.pointerType==='mouse'&&!l.classList.contains('off')&&!l.classList.contains('part'))show(true)};
  return l;
 }
 function mark(){
@@ -569,7 +654,7 @@ function setCC(v){
  play(playing,{cc:v,t:Math.floor(t),d});
 }
 $('ccrow').onclick=e=>{const b=e.target.closest('[data-cc]');if(b)setCC(b.dataset.cc)};
-const HINT=$('phint').textContent;
+const HINT=matchMedia('(pointer:fine)').matches?'Space plays and pauses. Left and right arrows jump 10 seconds. F is full screen.':$('phint').textContent;
 // 쇼츠 넘겨 보기: 목록에 보이던 순서대로 위로 밀면 다음, 아래로 밀면 이전
 let queue=[],started=false,moving=false;
 const isReel=()=>$('play').classList.contains('sh');
@@ -612,8 +697,9 @@ function play(id,re){
  ccNow=re?re.cc:korean(x)?'off':ccPref();ccSet={k:'',n:0};ccTry=0;started=false;$('ccmsg').hidden=true;
  const f=document.createElement('iframe'),from=re?re.t:x.sh?0:(x.s==='watching'||!get(id))&&x.p?x.p:0;
  f.title=x.t||'YouTube video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.dataset.sub=ccNow;f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}${ccNow==='off'?'':'&cc_load_policy=1&cc_lang_pref='+ccNow+'&hl='+ccNow}`;
+ f.dataset.sub=ccNow;f.tabIndex=-1;f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}${ccNow==='off'?'':'&cc_load_policy=1&cc_lang_pref='+ccNow+'&hl='+ccNow}`;
  $('frame').replaceChildren(f,touchLayer(),controls(),reelMsgBox());ccPaint();if(!$('play').open){$('play').showModal();if(x.sh){let k;try{k=localStorage.getItem('orbite.reel')}catch{}if(!k)setTimeout(()=>reelMsg('Swipe up for the next one',3000),300)}}
+ $('play').focus();
  loadApi().then(()=>{
   if(playing!==id||!f.isConnected)return;
   player=new YT.Player(f,{events:{
@@ -632,6 +718,12 @@ function ended(){
 let wheelAt=0;
 const flick=d=>{if(moving||!isReel()||!$('play').open)return;reelDrag(d>0?-1:1);requestAnimationFrame(()=>reelDrop(d>0?-1:1,true))};
 $('play').addEventListener('wheel',e=>{if(!isReel())return;e.preventDefault();if(Math.abs(e.deltaY)<15||Date.now()-wheelAt<700)return;wheelAt=Date.now();flick(e.deltaY)},{passive:false});
+$('play').addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.id==='bar'||!player)return;const k=e.key.toLowerCase();
+ if(k===' '||k==='k'){if(k===' '&&e.target.tagName==='BUTTON'&&e.target.id!=='big')return;e.preventDefault();try{player.getPlayerState()===2?player.playVideo():player.pauseVideo()}catch{}show(true);setTimeout(watch,120)}
+ else if(k==='f'){e.preventDefault();full()===$('frame')?leaveFull():goFull()}
+ else if(!isReel()&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();try{const t=player.getCurrentTime(),d=player.getDuration();player.seekTo(Math.max(0,Math.min(d-1||1e9,t+(k==='arrowleft'?-10:10))),true)}catch{}show(true)}
+});
 $('play').addEventListener('keydown',e=>{if(isReel()&&/^Arrow(Up|Down)$/.test(e.key)&&e.target.id!=='bar'){e.preventDefault();flick(e.key==='ArrowDown'?1:-1)}});
 function finish(){const id=playing;playing=null;$('play').close();const x=cur(id);if(x)x.p=0;if(get(id))move(id,'done','Moved to Watched.')}
 $('play').onclose=()=>{ccT.forEach(clearTimeout);clearInterval(eye);if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
@@ -734,7 +826,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do],[data-tab]');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;chan=null;if(history.state?.ch)history.replaceState(null,'');$('q').value='';draw();b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);return}
  const id=b.dataset.id;
- ({open:()=>{queue=[...document.querySelectorAll(tab==='channels'?'#clist .pic':tab==='today'?'#none':'#list .pic')].map(b=>b.dataset.id).filter(i=>cur(i)?.sh);play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
+ ({open:()=>{queue=[...document.querySelectorAll(tab==='channels'?'#clist .pic':tab==='today'?'.ls .pic':'#list .pic')].map(b=>b.dataset.id).filter(i=>cur(i)?.sh);play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
 });
 const label=()=>$('save').textContent=$('link').value.trim()?'Save':'Paste';
 $('link').oninput=label;
@@ -745,6 +837,8 @@ $('add').onsubmit=async e=>{
  if(!t.trim()){try{t=await navigator.clipboard.readText()}catch{$('link').focus();toast('Press and hold the box to paste.');return}}
  if(add(t))$('link').value='';label();
 };
+// PC: 어디서든 Ctrl+V로 저장
+addEventListener('paste',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;const t=e.clipboardData?.getData('text')||'';if(ids(t).length||chans(t).length){e.preventDefault();add(t)}});
 $('shuffle').onclick=()=>{choose(true);draw()};
 $('q').oninput=$('sort').onchange=draw;
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='orbite-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
