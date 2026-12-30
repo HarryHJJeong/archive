@@ -70,7 +70,17 @@ nav button[aria-current=page]{background:var(--teal);color:#fff}
 .short .pic{aspect-ratio:9/16;border-radius:19px}
 .short h3{font-size:16px;line-height:1.28;font-weight:720;letter-spacing:-.025em;margin:10px 6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .short .by{margin:3px 6px 0}.short .foot{margin:auto 0 0 6px}.short .more{margin:0 0 0 auto}
-#play.sh #frame{aspect-ratio:auto;height:60dvh}#play.sh #frame:fullscreen{height:100dvh}
+#play.sh{width:100%;max-width:none;height:100dvh;border-radius:0;background:#000;color:#fff;overflow:hidden}
+#play.sh[open]{display:flex;flex-direction:column}
+#play.sh #frame{aspect-ratio:auto;flex:1;width:100%}#play.sh #frame:fullscreen{height:100dvh}
+#play.sh .in{padding:10px 16px max(14px,env(safe-area-inset-bottom));max-width:560px;width:100%;margin:auto}
+#play.sh h3{font-size:16px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#play.sh .by{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#play.sh .acts{margin-top:8px;flex-wrap:nowrap}
+#play.sh .acts button{min-height:44px;padding:0 15px;font-size:15px;background:#ffffff26!important;color:#fff}
+#play.sh :is(#ccrow,#ccmsg,#phint,#pfull,#pnote){display:none}
+#touch.part{inset:0 0 30%}
+#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;pointer-events:none}
+#rmsg{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;background:#000a;color:#fff;font-size:15px;font-weight:650;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}#rmsg.on{opacity:1}
 .ch{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;width:100%;text-align:left;border-radius:30px;min-height:0;font-weight:500}
 .ch h3,#chead h3{font-size:21px;line-height:1.25;font-weight:750;letter-spacing:-.03em}
 .av{width:64px;height:64px;border-radius:50%;background:#ffffff38;display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
@@ -447,7 +457,7 @@ function watch(){
  const now=Date.now();
  if(Math.abs(t-seen.t)>.02)seen={t,at:now};
  const live=t>0&&(st===2||st===3||(st===1&&now-seen.at<1300));
- l.classList.toggle('off',!live);
+ l.classList.toggle('off',!live&&!isReel());l.classList.toggle('part',!live&&isReel());
  if(!live)show(false);
  else if(st===2)show(true);
  if(live&&!drag){let d=0;try{d=player.getDuration()||0}catch{}paint(t,d)}
@@ -498,12 +508,18 @@ function touchLayer(){
   last={at:now,side};if(sum){sum=0}
   clearTimeout(one);one=setTimeout(()=>{let st=1;try{st=player.getPlayerState()}catch{}show(st===2||!$('ui').classList.contains('on'))},300);
  };
- l.onpointerdown=e=>{if(!e.isPrimary){from=null;return}from={x:e.clientX,y:e.clientY};try{l.setPointerCapture(e.pointerId)}catch{}};
- l.onpointermove=e=>{if(!from||!e.isPrimary)return;const dy=e.clientY-from.y,ok=full()===$('frame')?dy>0||!!nextShort():dy<0;vid().style.transform=ok&&Math.abs(dy)>8?`translateY(${Math.max(-40,Math.min(40,dy*.3))}px)`:''};
- l.onpointercancel=()=>{from=null;vid().style.transform=''};
+ l.onpointerdown=e=>{if(!e.isPrimary){from=null;return}from={x:e.clientX,y:e.clientY,at:Date.now()};try{l.setPointerCapture(e.pointerId)}catch{}};
+ l.onpointermove=e=>{if(!from||!e.isPrimary)return;const dy=e.clientY-from.y;if(isReel()){if(Math.abs(dy)>8&&!moving)reelDrag(dy);return}const ok=full()===$('frame')?dy>0:dy<0;vid().style.transform=ok&&Math.abs(dy)>8?`translateY(${Math.max(-40,Math.min(40,dy*.3))}px)`:''};
+ l.onpointercancel=()=>{from=null;if(isReel()&&!moving)$('poster')?.remove();vid().style.transform=''};
  l.onpointerup=e=>{
-  if(!from||!e.isPrimary)return;const dx=e.clientX-from.x,dy=e.clientY-from.y;from=null;vid().style.transform='';
-  if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.2){if(dy>0)leaveFull();else if(full()!==$('frame'))goFull();else{const n=nextShort();if(n)play(n)}return}
+  if(!from||!e.isPrimary)return;const dx=e.clientX-from.x,dy=e.clientY-from.y,ms=Date.now()-from.at;from=null;
+  if(isReel()){
+   if(moving)return;
+   if(Math.abs(dy)>8)reelDrop(dy,Math.abs(dy)>Math.abs(dx)&&(Math.abs(dy)>110||(Math.abs(dy)>35&&ms<280)));
+   else try{player.getPlayerState()===2?player.playVideo():player.pauseVideo();setTimeout(watch,120)}catch{}
+   return}
+  vid().style.transform='';
+  if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.2){dy>0?leaveFull():goFull();return}
   if(Math.hypot(dx,dy)<14)tap(e);
  };
  return l;
@@ -521,54 +537,102 @@ function ccPaint(){
  document.querySelectorAll('[data-cc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cc===ccNow));
  const u=$('ucc');if(u){u.textContent={off:'CC off',en:'CC EN',ko:'CC KO'}[ccNow];u.setAttribute('aria-label','Captions: '+{off:'off',en:'English',ko:'Korean'}[ccNow])}
 }
+let ccSet={k:'',n:0};
 function ccApply(){
- if(!player||ccTry>12)return;
+ if(!player)return;
  try{
   const has=(player.getOptions?.()||[]).includes('captions');
-  if(ccNow==='off'){if(has){ccTry++;player.setOption('captions','track',{});player.unloadModule('captions')}return}
-  if(!has){ccTry++;player.loadModule('captions');return}
-  const l=player.getOption('captions','tracklist')||[],own=l.filter(t=>t.languageCode?.split('-')[0]===ccNow);
+  if(ccNow==='off'){if(has&&ccTry++<12){player.setOption('captions','track',{});player.unloadModule('captions')}return}
+  if(!has){if(ccTry++<6)player.loadModule('captions');return}
+  // includeAsr가 있어야 자동 생성 자막도 목록에 나온다
+  const l=player.getOption('captions','tracklist',{includeAsr:true})||[],now=player.getOption('captions','track')||{},own=l.filter(t=>t.languageCode?.split('-')[0]===ccNow);
   // 사람이 단 자막 → 자동 자막 → 다른 언어 자막을 번역 순서로 고른다
-  const pick=own.find(t=>t.kind!=='asr')||own[0],base=l.find(t=>t.languageCode?.startsWith('en')&&t.kind!=='asr')||l.find(t=>t.languageCode?.startsWith('en'))||l[0];
-  $('ccmsg').hidden=!!l.length;if(!l.length)$('ccmsg').textContent='No captions found for this video yet.';
-  if(!l.length)return;
-  const want=pick||{...base,translationLanguage:{languageCode:ccNow,languageName:ccNow==='ko'?'Korean':'English'}},now=player.getOption('captions','track')||{};
-  if(now.languageCode!==want.languageCode||now.kind!==want.kind||now.translationLanguage?.languageCode!==want.translationLanguage?.languageCode){ccTry++;player.setOption('captions','track',want)}
+  const pick=own.find(t=>t.kind!=='asr')||own[0],base=l.find(t=>t.languageCode?.startsWith('en')&&t.kind!=='asr')||l.find(t=>t.languageCode?.startsWith('en'))||l[0]||(now.languageCode?now:null);
+  if(!pick&&!base)return;
+  $('ccmsg').hidden=true;
+  if(!pick&&base.languageCode.split('-')[0]===ccNow)return;
+  const want=pick||{...base,translationLanguage:{languageCode:ccNow,languageName:ccNow==='ko'?'Korean':'English'}};
+  if(now.languageCode===want.languageCode&&(now.kind||'')===(want.kind||'')&&(now.translationLanguage?.languageCode||'')===(want.translationLanguage?.languageCode||''))return;
+  const k=playing+want.languageCode+(want.kind||'')+ccNow;if(ccSet.k!==k)ccSet={k,n:0};
+  if(ccSet.n++<3)player.setOption('captions','track',want);
  }catch{}
 }
-const ccRun=()=>{ccT.forEach(clearTimeout);ccT=[0,600,1600,3500].map(ms=>setTimeout(ccApply,ms))};
+const ccNone=()=>{if(ccNow==='off'||!player)return;try{if(!(player.getOption('captions','tracklist',{includeAsr:true})||[]).length&&!player.getOption('captions','track')?.languageCode){$('ccmsg').textContent='This video may not have captions.';$('ccmsg').hidden=false}}catch{}};
+const ccRun=()=>{ccT.forEach(clearTimeout);ccT=[0,600,1500,3000,5000].map(ms=>setTimeout(ccApply,ms));ccT.push(setTimeout(ccNone,8000))};
 function setCC(v){
+ if(v===ccNow&&v==='off')return;
  ccNow=v;ccTry=0;$('ccmsg').hidden=true;const x=cur(playing);
  if(x&&!korean(x))try{localStorage.setItem('orbite.cc',v)}catch{}
- ccPaint();ccRun();
+ ccPaint();
+ if(!playing)return;
+ let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch{}
+ play(playing,{cc:v,t:Math.floor(t),d});
 }
 $('ccrow').onclick=e=>{const b=e.target.closest('[data-cc]');if(b)setCC(b.dataset.cc)};
 const HINT=$('phint').textContent;
-// 쇼츠 이어 보기: Shorts 탭에 보이던 순서대로
-let queue=[];
-const nextShort=()=>{const i=queue.indexOf(playing);return i<0?null:queue.slice(i+1).find(id=>{const x=get(id);return x?active(x):peek.has(id)})||null};
-function play(id){
+// 쇼츠 넘겨 보기: 목록에 보이던 순서대로 위로 밀면 다음, 아래로 밀면 이전
+let queue=[],started=false,moving=false;
+const isReel=()=>$('play').classList.contains('sh');
+const step=d=>{const i=queue.indexOf(playing);if(i<0)return null;for(let n=i+d;n>=0&&n<queue.length;n+=d)if(cur(queue[n]))return queue[n];return null};
+let rm;
+const reelMsgBox=()=>{const e=document.createElement('div');e.id='rmsg';return e};
+function reelMsg(t,ms=1600){const e=$('rmsg');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(rm);rm=setTimeout(()=>e.classList.remove('on'),ms)}
+const posterOff=()=>{if(!moving)$('poster')?.remove()};
+function poster(id){
+ $('poster')?.remove();const p=document.createElement('img');p.id='poster';p.alt='';p.src=`https://i.ytimg.com/vi/${id}/oardefault.jpg`;
+ $('frame').insertBefore(p,$('touch'));return p;
+}
+// 손가락을 따라 다음 썸네일이 밀려 들어온다
+function reelDrag(dy){
+ const f=$('frame').querySelector('iframe'),n=step(dy<0?1:-1),h=$('frame').clientHeight;
+ if(!n){f.style.transform=`translateY(${dy*.2}px)`;$('poster')?.remove();return}
+ let p=$('poster');if(!p||p.dataset.id!==n){p=poster(n);p.dataset.id=n}
+ f.style.transition=p.style.transition='none';f.style.transform=`translateY(${dy}px)`;p.style.transform=`translateY(${dy+(dy<0?h:-h)}px)`;
+}
+function reelDrop(dy,go){
+ const f=$('frame').querySelector('iframe'),d=dy<0?1:-1,n=step(d),p=$('poster'),h=$('frame').clientHeight;
+ f.style.transition='transform .2s ease-out';if(p)p.style.transition='transform .2s ease-out';
+ if(!go||!n){f.style.transform='';if(p){p.style.transform=`translateY(${d*h}px)`;setTimeout(()=>{if(!moving)p.remove()},220)}if(go)reelMsg(d>0?"That's the last one":'This is the first one');return}
+ moving=true;f.style.transform=`translateY(${-d*h}px)`;p.style.transform='none';
+ try{localStorage.setItem('orbite.reel','1')}catch{}
+ setTimeout(()=>{moving=false;if(!playing)return;f.style.transition='none';f.style.transform='';reelTo(n)},210);
+}
+function reelTo(id){
+ mark();const x=cur(id);playing=id;started=false;ccNow=korean(x)?'off':ccPref();ccTry=0;seen={t:-1,at:0};show(false);ccPaint();
+ $('ptitle').textContent=x.t||'Untitled video';$('pby').textContent=x.c;$('pdone').textContent=get(id)?'Watched':'Save';
+ if(player?.loadVideoById&&$('frame').querySelector('iframe').dataset.sub===ccNow)player.loadVideoById(id);else play(id);
+ setTimeout(()=>{if(playing===id)posterOff()},6000);
+}
+function play(id,re){
  const x=cur(id);if(!x)return;$('pdone').textContent=get(id)?'Watched':'Save';
  if(!/^https?:$/.test(location.protocol))return open_(id);
  if($('play').open)mark();clearInterval(tick);clearInterval(eye);playing=id;player=null;$('play').classList.toggle('sh',!!x.sh);
- $('phint').textContent=x.sh?'Swipe up for full screen, then up again for the next short. Swipe down to leave it. Tap for the time bar.':HINT;
+ $('phint').textContent=HINT;
  $('ptitle').textContent=x.t||'Untitled video';$('pby').textContent=x.c;$('pnote').textContent=x.n;$('perr').hidden=true;
- ccNow=korean(x)?'off':ccPref();ccTry=0;let started=false;$('ccmsg').hidden=true;
- const f=document.createElement('iframe'),from=(x.s==='watching'||!get(id))&&x.p?x.p:0;
+ ccNow=re?re.cc:korean(x)?'off':ccPref();ccSet={k:'',n:0};ccTry=0;started=false;$('ccmsg').hidden=true;
+ const f=document.createElement('iframe'),from=re?re.t:x.sh?0:(x.s==='watching'||!get(id))&&x.p?x.p:0;
  f.title=x.t||'YouTube video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}${ccNow==='off'?'':'&cc_load_policy=1&cc_lang_pref='+ccNow}`;
- $('frame').replaceChildren(f,touchLayer(),controls());ccPaint();if(!$('play').open)$('play').showModal();
+ f.dataset.sub=ccNow;f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}${ccNow==='off'?'':'&cc_load_policy=1&cc_lang_pref='+ccNow+'&hl='+ccNow}`;
+ $('frame').replaceChildren(f,touchLayer(),controls(),reelMsgBox());ccPaint();if(!$('play').open){$('play').showModal();if(x.sh){let k;try{k=localStorage.getItem('orbite.reel')}catch{}if(!k)setTimeout(()=>reelMsg('Swipe up for the next one',3000),300)}}
  loadApi().then(()=>{
   if(playing!==id||!f.isConnected)return;
   player=new YT.Player(f,{events:{
-   onApiChange:()=>{if(playing===id)ccApply()},
-   onStateChange:e=>{if(playing!==id)return;if(e.data===1&&!started){started=true;ccRun()}if(e.data===0)ended();else if(e.data===2)mark();watch()},
-   onError:()=>{if(playing===id)$('perr').hidden=false}}});
+   onApiChange:()=>{if(playing&&f.isConnected)ccApply()},
+   onStateChange:e=>{if(!playing||!f.isConnected)return;if(e.data===1)posterOff();if(e.data===1&&!started){started=true;ccRun()}if(e.data===0)ended();else if(e.data===2)mark();watch()},
+   onError:()=>{if(playing&&f.isConnected){posterOff();if(isReel())reelMsg("This one can't play here. Swipe on.",4000);else $('perr').hidden=false}}}});
   tick=setInterval(mark,5000);clearInterval(eye);eye=setInterval(watch,400);
  }).catch(()=>{});
 }
-// 전체화면으로 쇼츠를 보다가 끝나면 다음 쇼츠로 넘어간다
-function ended(){const n=full()===$('frame')&&nextShort();if(!n)return finish();const x=cur(playing);if(get(playing))move(playing,'done');x.p=0;store();playing=null;play(n)}
+function ended(){
+ if(!isReel())return finish();
+ // 쇼츠는 끝나면 본 것으로 표시하고 다시 재생한다. 넘기는 건 손으로
+ const x=get(playing);if(x&&active(x)){const d=new Date();x.s='done';x.at=Date.now();x.p=0;x.doneDay=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');store()}
+ try{player.seekTo(0,true);player.playVideo()}catch{}
+}
+let wheelAt=0;
+const flick=d=>{if(moving||!isReel()||!$('play').open)return;reelDrag(d>0?-1:1);requestAnimationFrame(()=>reelDrop(d>0?-1:1,true))};
+$('play').addEventListener('wheel',e=>{if(!isReel())return;e.preventDefault();if(Math.abs(e.deltaY)<15||Date.now()-wheelAt<700)return;wheelAt=Date.now();flick(e.deltaY)},{passive:false});
+$('play').addEventListener('keydown',e=>{if(isReel()&&/^Arrow(Up|Down)$/.test(e.key)&&e.target.id!=='bar'){e.preventDefault();flick(e.key==='ArrowDown'?1:-1)}});
 function finish(){const id=playing;playing=null;$('play').close();const x=cur(id);if(x)x.p=0;if(get(id))move(id,'done','Moved to Watched.')}
 $('play').onclose=()=>{ccT.forEach(clearTimeout);clearInterval(eye);if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
 // 진짜 앱처럼 쓰기: 설치하면 주소창 없이 열린다. 설치 전에는 전체 화면 버튼으로 대신한다
@@ -606,7 +670,7 @@ async function goFull(){
 const leaveFull=()=>{if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})};
 $('pfull').onclick=goFull;
 document.addEventListener('fullscreenchange',()=>{if(full()!==$('frame'))try{screen.orientation.unlock()}catch{}appBar()});
-$('pdone').onclick=()=>{if(get(playing))return finish();const x=peek.get(playing);if(x){keep(x);$('pdone').textContent='Watched'}};$('pclose').onclick=()=>$('play').close();
+$('pdone').onclick=()=>{if(get(playing)){const x=get(playing),n=isReel()&&step(1);if(!n)return finish();if(active(x))move(x.id,'done');return flick(1)}const x=peek.get(playing);if(x){keep(x);$('pdone').textContent='Watched'}};$('pclose').onclick=()=>$('play').close();
 $('pout').onclick=()=>{const id=playing;$('play').close();open_(id)};
 
 function open_(id){
@@ -670,7 +734,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do],[data-tab]');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;chan=null;if(history.state?.ch)history.replaceState(null,'');$('q').value='';draw();b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);return}
  const id=b.dataset.id;
- ({open:()=>{queue=tab==='shorts'||(chan&&seg==='shorts')?[...document.querySelectorAll(chan?'#clist .pic':'#list .pic')].map(b=>b.dataset.id):[];play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
+ ({open:()=>{queue=[...document.querySelectorAll(tab==='channels'?'#clist .pic':tab==='today'?'#none':'#list .pic')].map(b=>b.dataset.id).filter(i=>cur(i)?.sh);play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
 });
 const label=()=>$('save').textContent=$('link').value.trim()?'Save':'Paste';
 $('link').oninput=label;
