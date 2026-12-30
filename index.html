@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Archive</title>
-<meta name="description" content="A personal YouTube archive that picks what to watch each day">
+<title>Orbite</title>
+<meta name="description" content="A personal YouTube library that picks what to watch each day">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,7 +30,7 @@ h1,h2,h3,p{margin:0}
 h1{display:flex;align-items:center;gap:9px;font-size:clamp(28px,8.4vw,36px);line-height:1.05;font-weight:800;letter-spacing:-.045em}
 .logo{flex:none;width:1.2em;height:1.2em}
 nav{display:flex;gap:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
-nav button{flex:1 0 auto;padding:0 11px;background:none;font-size:15px;white-space:nowrap}
+nav button{flex:1 0 auto;padding:0 9px;background:none;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap}
 nav button[aria-current=page]{background:var(--teal);color:#fff}
 /* 겹친 색 카드 */
 .card{position:relative;border-radius:30px;padding:18px 18px 44px;margin-bottom:-32px;box-shadow:0 -5px 16px #062f3926}
@@ -64,6 +64,21 @@ nav button[aria-current=page]{background:var(--teal);color:#fff}
 #app h3{font-size:19px;letter-spacing:-.025em}#app p{font-size:15px;margin-top:2px}
 #app .acts{margin:0}#app button:not(.main):not(.bare){background:#fff}
 #how ol{margin:14px 0 0;padding-left:22px;display:grid;gap:8px}
+.shorts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shorts>.empty{grid-column:1/-1}
+.short{border-radius:26px;padding:8px 8px 10px;display:flex;flex-direction:column}
+.short .pic{aspect-ratio:9/16;border-radius:19px}
+.short h3{font-size:16px;line-height:1.28;font-weight:720;letter-spacing:-.025em;margin:10px 6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.short .by{margin:3px 6px 0}.short .foot{margin:auto 0 0 6px}.short .more{margin:0 0 0 auto}
+#play.sh #frame{aspect-ratio:auto;height:60dvh}#play.sh #frame:fullscreen{height:100dvh}
+.ch{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;width:100%;text-align:left;border-radius:30px;min-height:0;font-weight:500}
+.ch h3,#chead h3{font-size:21px;line-height:1.25;font-weight:750;letter-spacing:-.03em}
+.av{width:64px;height:64px;border-radius:50%;background:#ffffff38;display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+#chead{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--mist);border-radius:26px;padding:14px;margin-bottom:12px}
+#chead .acts{grid-column:1/-1;margin:0}#chead .acts button{background:#fff}#chead .acts .bare{background:none}
+#seg{display:flex;gap:6px;margin-bottom:14px}#seg button[aria-pressed=true]{background:var(--lemon);color:var(--on)}
+#cfoot{margin-top:18px;font-size:14px}
+.keep{min-height:40px;margin:6px 0 0 auto;padding:0 14px;font-size:14px;background:#ffffff33;color:inherit}.c2 .keep,.c3 .keep{background:#ffffff80}.short .keep{margin:8px 0 0}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 16px;padding:3px 12px}
 .chips button{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 16px;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--lemon);color:var(--on)}
@@ -100,7 +115,17 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 #frame{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
 #touch{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #touch.off{pointer-events:none}
-#touch.paused{inset:52px 0 60px}
+#ui{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;color:#fff;background:linear-gradient(#0005,#0003 45%,#000b)}
+#ui.on{opacity:1;visibility:visible}#ui.on button,#ui.on input{pointer-events:auto}
+#play #ui button{background:none;color:#fff;padding:0;display:grid;place-items:center}
+#big{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;background:#0007!important}
+#ui .low{position:absolute;inset:auto 0 0;padding:0 6px 2px 16px;display:grid;grid-template-columns:auto 1fr auto 46px;gap:10px;align-items:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#frame:fullscreen .low{padding:0 max(20px,env(safe-area-inset-right)) 14px max(24px,env(safe-area-inset-left));font-size:15px}
+#bar{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:46px;min-height:46px;margin:0;padding:0;background:none;border-radius:0;touch-action:none;cursor:pointer}
+#bar::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--lemon) var(--p),#ffffff70 var(--p))}
+#bar::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--lemon)}
+#bar:active::-webkit-slider-thumb{transform:scale(1.35)}
+#bar::-moz-range-track{height:5px;border-radius:3px;background:#ffffff70}#bar::-moz-range-progress{height:5px;border-radius:3px;background:var(--lemon)}#bar::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--lemon)}
 .skip{position:absolute;top:0;bottom:0;width:42%;display:grid;place-content:center;justify-items:center;gap:6px;background:#ffffff38;color:#fff;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .18s}
 .skip.on{opacity:1}.skip.l{left:0;border-radius:0 50% 50% 0/0 100% 100% 0}.skip.r{right:0;border-radius:50% 0 0 50%/100% 0 0 100%}
 .skip b{font-size:22px;letter-spacing:.05em;line-height:1}
@@ -116,12 +141,12 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 </head>
 <body>
 <header class="wrap">
- <div class="head"><h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="118" fill="#0F5C6D"/><g transform="translate(256 256) scale(1.2) translate(-256 -257)"><rect x="164" y="120" width="184" height="120" rx="30" fill="#1E7F98"/><rect x="144" y="160" width="224" height="130" rx="34" fill="#F39A1E" stroke="#0F5C6D" stroke-width="12"/><rect x="118" y="206" width="276" height="188" rx="42" fill="#F2D24B" stroke="#0F5C6D" stroke-width="12"/><path transform="translate(249 300) scale(1.12)" d="M-26-35.500v71a9 9 0 0 0 13.700 7.700l58-35.500a9 9 0 0 0 0-15.400l-58-35.500A9 9 0 0 0-26-35.500z" fill="#0F5C6D"/></g></svg>Archive</h1><div class="tools"><button class="bare" id="shuffle">Pick again</button><p class="by" id="count" style="margin:0"></p><button class="icon" id="find" aria-label="Search all videos"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 4 4"/></svg></button></div></div>
- <nav aria-label="Views"><button data-tab="today">Today</button><button data-tab="todo">To watch</button><button data-tab="done">Watched</button><button data-tab="kept">Shelf</button></nav>
+ <div class="head"><h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="118" fill="#0F5C6D"/><g transform="translate(256 256) scale(1.2) translate(-256 -257)"><rect x="164" y="120" width="184" height="120" rx="30" fill="#1E7F98"/><rect x="144" y="160" width="224" height="130" rx="34" fill="#F39A1E" stroke="#0F5C6D" stroke-width="12"/><rect x="118" y="206" width="276" height="188" rx="42" fill="#F2D24B" stroke="#0F5C6D" stroke-width="12"/><path transform="translate(249 300) scale(1.12)" d="M-26-35.500v71a9 9 0 0 0 13.700 7.700l58-35.500a9 9 0 0 0 0-15.400l-58-35.500A9 9 0 0 0-26-35.500z" fill="#0F5C6D"/></g></svg>Orbite</h1><div class="tools"><button class="bare" id="shuffle">Pick again</button><p class="by" id="count" style="margin:0"></p><button class="icon" id="find" aria-label="Search all videos"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 4 4"/></svg></button></div></div>
+ <nav aria-label="Views"><button data-tab="today">Today</button><button data-tab="todo">To watch</button><button data-tab="shorts">Shorts</button><button data-tab="channels">Channels</button><button data-tab="done">Watched</button><button data-tab="kept">Shelf</button></nav>
 </header>
 <main>
  <section id="today" aria-label="Watch today">
-  <div id="app" hidden><div><h3>Use Archive like an app</h3><p id="appt">No address bar, with its own icon on your home screen.</p></div>
+  <div id="app" hidden><div><h3>Use Orbite like an app</h3><p id="appt">No address bar, with its own icon on your home screen.</p></div>
    <div class="acts"><button class="main" id="install">Install</button><button id="fullapp">Full screen</button><button class="bare" id="later">Not now</button></div></div>
   <div class="stack" id="deck"></div>
   <div class="card c2" id="stale" hidden></div>
@@ -135,9 +160,10 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
    <div class="acts"><button id="export">Save backup</button><button id="import">Load backup</button></div>
    <input id="file" type="file" accept=".json,application/json" hidden></div>
  </section>
+<section id="chs" hidden><div id="chead" hidden></div><div id="seg" hidden></div><div class="stack" id="clist"></div><div id="cfoot"></div></section>
 </main>
 <div id="dock"><div class="wrap"><form id="add">
- <textarea id="link" rows="1" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off"></textarea>
+ <textarea id="link" rows="1" aria-label="YouTube link" placeholder="Paste a video or channel" autocomplete="off"></textarea>
  <button id="save">Paste</button>
 </form></div></div>
 
@@ -147,17 +173,22 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
  <label>Category<select id="ecat"></select></label>
  <label id="enewbox" hidden>New category name<input id="enew" maxlength="30" autocomplete="off"></label>
  <label>Why do you want to watch it?<textarea id="enote" rows="2" placeholder="e.g. A good story to open class with"></textarea></label>
+ <label>Type<select id="etype"><option value="">Video</option><option value="1">Short</option></select></label>
  <label>Status<select id="estate"><option value="todo">To watch</option><option value="watching">Watching</option><option value="done">Watched</option><option value="kept">Shelf</option></select></label>
  <div class="acts"><button class="main" value="ok">Save</button><button value="no">Cancel</button><button class="bare" value="del">Delete</button></div>
 </form></dialog>
 <dialog id="play" aria-labelledby="ptitle"><div id="frame"></div><div class="in">
  <h3 id="ptitle"></h3><p class="by" id="pby"></p><p class="note" id="pnote"></p>
  <p id="perr" role="alert" hidden>This video can't be played here. Open it in YouTube instead.</p>
- <p class="by" id="phint">Swipe up for full screen, down to leave it. Double-tap left or right to jump 10 seconds. Tap to pause.</p>
+ <p class="by" id="phint">Swipe up for full screen, down to leave it. Double-tap left or right to jump 10 seconds. Tap for the time bar.</p>
  <div class="acts"><button class="main" id="pfull">Full screen</button><button id="pdone">Watched</button><button id="pclose">Close</button><button class="bare" id="pout">Open in YouTube</button></div>
 </div></dialog>
-<dialog id="how"><form method="dialog"><h3>Add Archive to your home screen</h3>
+<dialog id="how"><form method="dialog"><h3>Add Orbite to your home screen</h3>
  <ol id="steps"></ol><div class="acts"><button class="main">Got it</button></div></form></dialog>
+<dialog id="keyd"><form method="dialog"><h3>Show every video</h3>
+ <ol style="padding-left:22px"><li>Open console.cloud.google.com and create a project.</li><li>Turn on “YouTube Data API v3”.</li><li>In Credentials, create an API key and limit it to this site and that API.</li></ol>
+ <label>Your YouTube API key<input id="ykey" autocomplete="off" spellcheck="false"></label><p class="by">It stays in this browser and is sent only to Google.</p>
+ <div class="acts"><button class="main" value="ok">Save key</button><button value="no">Cancel</button></div></form></dialog>
 <dialog id="cats" aria-labelledby="catsh">
  <h3 id="catsh">Categories</h3><div id="catlist"></div>
  <form id="catnew"><input id="catname" maxlength="30" autocomplete="off" aria-label="New category name" placeholder="New category"><button class="main">Add</button></form>
@@ -177,13 +208,15 @@ const okId=v=>/^[\w-]{11}$/.test(v);
 let db={v:[],day:'',picks:[]}, tab='today', editing=null, opened=null, timer;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.v))db=d}catch{}
 let cat='';
-const fix=()=>{if(!Array.isArray(db.cats))db.cats=[];if(!Array.isArray(db.picks))db.picks=[]};fix();
+const fix=()=>{if(!Array.isArray(db.cats))db.cats=[];if(!Array.isArray(db.ch))db.ch=[];if(!Array.isArray(db.picks))db.picks=[]};fix();
 const catOf=x=>db.cats.find(c=>c.id===x.g);
 const norm=n=>String(n||'').trim().replace(/\s+/g,' ').slice(0,30);
 // 같은 이름이 있으면 그 카테고리를 쓰고, 없으면 새로 만든다
 const makeCat=n=>{n=norm(n);if(!n)return null;let c=db.cats.find(c=>c.name.toLowerCase()===n.toLowerCase());if(!c)db.cats.push(c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n});return c};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch{toast('Couldn\'t save. Check your browser\'s storage.');return false}};
 const get=id=>db.v.find(x=>x.id===id);
+const long=x=>active(x)&&!x.sh; // 쇼츠가 아닌 볼 영상
+const peek=new Map(),cur=id=>get(id)||peek.get(id);
 const active=x=>x.s==='todo'||x.s==='watching';
 
 // 글 안에서 유튜브 영상 ID를 전부 찾는다 (카톡 대화를 통째로 붙여도 됨)
@@ -203,6 +236,21 @@ function ids(text){
  return out;
 }
 
+// 채널 링크 찾기: /@이름, /channel/UC..., /c/이름, /user/이름
+const okCh=k=>/^(UC[\w-]{22}|@[^\s\/?#&"'<>]{2,60}|(c|user)\/[^\s\/?#&"'<>]{1,80})$/.test(k);
+function chans(text){
+ const out=[];text=String(text);
+ if(okCh(text.trim())&&text.trim()[0]==='@')return[text.trim()];
+ for(let u of text.match(/(?:https?:\/\/)?(?:[\w-]+\.)*youtube\.com\/[^\s<>"']+/gi)||[]){
+  try{
+   u=new URL(/^http/i.test(u)?u:'https://'+u);if(!/(^|\.)youtube\.com$/.test(u.hostname))continue;
+   const p=u.pathname.split('/').filter(Boolean).map(decodeURIComponent),k=p[0]?.[0]==='@'?p[0]:p[0]==='channel'?p[1]:/^(c|user)$/.test(p[0])?p[0]+'/'+p[1]:'';
+   if(k&&okCh(k)&&!out.includes(k))out.push(k);
+  }catch{}
+ }
+ return out;
+}
+
 function toast(msg,label,fn){
  const t=$('toast'),b=t.lastElementChild;clearTimeout(timer);
  t.firstElementChild.textContent=msg;b.textContent=label||'';b.hidden=!label;
@@ -210,18 +258,23 @@ function toast(msg,label,fn){
 }
 
 function add(text){
- const found=ids(text);
- if(!found.length){toast('No YouTube video link found.');return false}
+ const found=ids(text),cs=chans(text);
+ if(cs.length&&!found.length){
+  const nw=cs.filter(k=>!db.ch.some(c=>c.k===k||c.cid===k));nw.forEach(k=>db.ch.push({k,cid:k.startsWith('UC')?k:'',name:'',img:'',at:Date.now()}));
+  if(!store())return false;tab='channels';chan=null;draw();nw.forEach(k=>load(k));
+  toast(nw.length?(nw.length>1?`Saved ${nw.length} channels.`:'Channel saved.'):'This channel is already saved.');return true;
+ }
+ if(!found.length){toast('No YouTube link found.');return false}
  const before=JSON.stringify(db),fresh=[];let again=0;
  for(const id of found){
   const old=get(id);
-  if(old){again++;if(!active(old)){old.s='todo';old.at=Date.now()}}
+  if(old){again++;if(shorts.has(id))old.sh=1;if(!active(old)){old.s='todo';old.at=Date.now()}}
   else{const x={id,t:'',c:'',n:'',g:tab!=='today'&&db.cats.some(c=>c.id===cat)?cat:'',s:'todo',at:Date.now(),made:Date.now()};if(shorts.has(id))x.sh=1;db.v.push(x);fresh.push(x)}
  }
  if(!store()){db=JSON.parse(before);return false}
  draw();fresh.forEach((x,i)=>setTimeout(()=>meta(x.id),i*150));
  if(!fresh.length)toast(again>1?'These videos are already saved.':'This video is already saved.');
- else if(fresh.length===1)toast('Saved.',fresh[0].g?'Edit':'Add category',()=>edit(fresh[0].id));
+ else if(fresh.length===1)toast(fresh[0].sh?'Saved to Shorts.':'Saved.',fresh[0].g?'Edit':'Add category',()=>edit(fresh[0].id));
  else toast(`Saved ${fresh.length} videos.`+(again?` ${again} already saved.`:''));
  navigator.storage?.persist?.();
  return true;
@@ -245,8 +298,8 @@ async function meta(id){
 function choose(force){
  const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
  if(force||db.day!==day){db.day=day;db.seen=force?db.picks.slice():[];db.picks=[]}
- db.picks=db.picks.filter(id=>{const x=get(id);return x&&(active(x)||x.doneDay===day)});
- let pool=db.v.filter(x=>active(x)&&!db.picks.includes(x.id));
+ db.picks=db.picks.filter(id=>{const x=get(id);return x&&!x.sh&&(active(x)||x.doneDay===day)});
+ let pool=db.v.filter(x=>long(x)&&!db.picks.includes(x.id));
  const freshPool=pool.filter(x=>!(db.seen||[]).includes(x.id));
  pool=[...freshPool.sort(()=>Math.random()-.5),...pool.filter(x=>!freshPool.includes(x))];
  // 보던 영상 먼저, 그다음 가장 오래 기다린 영상, 나머지는 무작위
@@ -256,32 +309,103 @@ function choose(force){
 }
 
 const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'Saved today':d===1?'Saved yesterday':`Saved ${d} days ago`};
+const since=t=>{const d=Math.floor((Date.now()-t)/DAY);return !t?'':d<1?'Today':d<2?'Yesterday':d<30?d+' days ago':d<365?(m=>m+(m===1?' month':' months')+' ago')(Math.floor(d/30)):(y=>y+(y===1?' year':' years')+' ago')(Math.floor(d/365))};
 const place=x=>tab!=='today'&&$('q').value.trim()&&!active(x)?{done:'Watched',kept:'Shelf'}[x.s]:'';
 const name=x=>esc(x.t||'Untitled video');
-const left=x=>place(x)||(x.s==='watching'&&x.p&&x.d>x.p?Math.max(1,Math.round((x.d-x.p)/60))+' min left':x.s==='watching'?'Watching':ago(x.made));
+const left=x=>chan&&peek.has(x.id)?since(peek.get(x.id).made):place(x)||(x.s==='watching'&&x.p&&x.d>x.p?Math.max(1,Math.round((x.d-x.p)/60))+' min left':x.s==='watching'?'Watching':ago(x.made));
 const pic=(x,big)=>`<button class="pic" data-do="open" data-id="${x.id}" aria-label="Watch ${name(x)}"><img alt="" src="https://i.ytimg.com/vi/${x.id}/${big?'maxresdefault':'mqdefault'}.jpg">${big?'<span class="go"><svg width="22" height="22" viewBox="0 0 20 20" fill="#F2D24B"><path d="M5 2.800v14.400a1 1 0 0 0 1.500.9l11.500-7.200a1 1 0 0 0 0-1.800L6.500 1.900A1 1 0 0 0 5 2.800z"/></svg></span>':''}${x.s==='watching'&&x.p&&x.d>0?`<span class="bar"><i style="width:${Math.min(100,x.p/x.d*100).toFixed(1)}%"></i></span>`:''}</button>`;
-const info=x=>`<p class="by">${x.c?`<span>${esc(x.c)}</span>`:''}<span>${left(x)}</span></p>${x.n?`<p class="note">${esc(x.n)}</p>`:''}`;
+const info=x=>`<p class="by">${x.c&&!chan?`<span>${esc(x.c)}</span>`:''}<span>${left(x)}</span></p>${x.n?`<p class="note">${esc(x.n)}</p>`:''}`;
 const tag=x=>{const c=catOf(x);return c?`<span class="tag">${esc(c.name)}</span>`:''};
-const row=(x,i)=>`<article class="card c${i%4}"><div class="row"><div class="t"><h3>${name(x)}</h3>${info(x)}</div><div class="box">${pic(x)}<div class="foot">${tag(x)}<button class="more" data-do="edit" data-id="${x.id}" aria-label="Edit ${name(x)}"><svg viewBox="0 0 20 20" fill="currentColor"><circle cx="3.500" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.500" cy="10" r="1.8"/></svg></button></div></div></div></article>`;
+const foot=x=>chan?`<button class="keep" data-keep="${x.id}" ${get(x.id)?'disabled':''}>${get(x.id)?'Saved':'+ Save'}</button>`:`${tag(x)}<button class="more" data-do="edit" data-id="${x.id}" aria-label="Edit ${name(x)}"><svg viewBox="0 0 20 20" fill="currentColor"><circle cx="3.500" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.500" cy="10" r="1.8"/></svg></button>`;
+const row=(x,i)=>`<article class="card c${i%4}"><div class="row"><div class="t"><h3>${name(x)}</h3>${info(x)}</div><div class="box">${pic(x)}<div class="foot">${foot(x)}</div></div></div></article>`;
+// 쇼츠 카드: 세로 썸네일. 세로 그림이 없으면 일반 썸네일을 잘라 쓴다
+const short=(x,i)=>`<article class="c${i%4} short"><button class="pic" data-do="open" data-id="${x.id}" aria-label="Watch ${name(x)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${x.id}/oardefault.jpg"></button><h3>${name(x)}</h3><p class="by"><span>${x.c&&!chan?esc(x.c):left(x)}</span></p><div class="foot">${foot(x)}</div></article>`;
 const front=x=>`<article class="card c3 hero">${tag(x)}<h3>${name(x)}</h3>${info(x)}${pic(x,1)}<div class="acts"><button class="main" data-do="open" data-id="${x.id}">${x.s==='watching'?'Continue':'Watch now'}</button><button data-do="done" data-id="${x.id}">Watched</button><button data-do="edit" data-id="${x.id}">Edit</button></div></article>`;
 const empty=(h,p)=>`<div class="card c3 empty"><h3>${h}</h3><p>${p}</p></div>`;
 
+// ---- 채널 ----
+let chan=null,seg='videos';const D={};
+const key=()=>{try{return localStorage.getItem('orbite.key')||''}catch{return''}};
+const yt=async(p,q)=>{const r=await fetch(`https://www.googleapis.com/youtube/v3/${p}?`+new URLSearchParams({...q,key:key()}),{signal:AbortSignal.timeout(12000)}),d=await r.json();if(!r.ok)throw Object.assign(Error(),{st:r.status});return d};
+async function load(k,more){
+ const c=db.ch.find(c=>c.k===k);if(!c)return;const d=D[k]??={videos:{v:[]},shorts:{v:[]}};if(d.busy)return;
+ d.busy=true;d.err='';const sg=seg;if(chan===k)drawCh();
+ try{
+  if(key()&&!k.startsWith('c/')){
+   if(!c.cid||!c.name){
+    const it=(await yt('channels',{part:'snippet',...(k[0]==='@'?{forHandle:k}:k.startsWith('UC')?{id:k}:{forUsername:k.slice(5)})})).items?.[0];
+    if(!it)throw Error('none');c.cid=it.id;c.name=it.snippet.title;c.img=it.snippet.thumbnails?.medium?.url||'';
+   }
+   for(const g of more?[sg]:['videos','shorts']){
+    const q={part:'snippet,contentDetails',maxResults:50,playlistId:(g==='videos'?'UULF':'UUSH')+c.cid.slice(2)};if(more)q.pageToken=d[g].next;
+    let r;try{r=await yt('playlistItems',q)}catch(e){if(e.st===404){d[g]={v:[],next:''};continue}throw e}
+    const v=(r.items||[]).filter(i=>i.contentDetails?.videoPublishedAt).map(i=>({id:i.contentDetails.videoId,t:i.snippet.title,at:Date.parse(i.contentDetails.videoPublishedAt)}));
+    d[g]={v:more?[...d[g].v,...v]:v,next:r.nextPageToken||''};
+   }
+  }else{
+   const r=await fetch('api/channel?k='+encodeURIComponent(k),{signal:AbortSignal.timeout(20000)}),j=await r.json().catch(()=>null);
+   if(!j)throw Error('noapi');
+   if(j.id)c.cid=j.id;if(j.name)c.name=j.name;if(j.img)c.img=j.img;if(!r.ok)throw Error(r.status===404?'none':'feed');
+   d.videos={v:j.videos};d.shorts={v:j.shorts};
+  }
+  for(const g of['videos','shorts'])for(const v of d[g].v)if(okId(v.id))peek.set(v.id,{id:v.id,t:String(v.t||''),c:c.name,n:'',g:'',s:'todo',sh:g==='shorts'?1:0,made:+v.at||0,at:Date.now(),p:peek.get(v.id)?.p||0,d:0});
+  d.ok=true;
+ }catch(e){d.err={none:"This channel couldn't be found.",noapi:"Channel lists need the “api” folder on your site, or a YouTube key.",feed:"YouTube isn't sharing this channel's list right now."}[e.message]||(e.st?"YouTube didn't accept your key. Check it, or remove it.":"Couldn't load this channel. Check your connection.")}
+ d.busy=false;store();if(tab==='channels')drawCh();
+}
+const avatar=c=>`<span class="av">${/^https:\/\//.test(c.img||'')?`<img alt="" referrerpolicy="no-referrer" src="${esc(c.img)}">`:esc((c.name||c.k.replace(/^(@|c\/|user\/)/,''))[0]||'')}</span>`;
+const cname=c=>esc(c.name||c.k);
+const chUrl=c=>'https://www.youtube.com/'+(c.k.startsWith('UC')?'channel/':'')+c.k;
+function drawCh(){
+ const c=db.ch.find(c=>c.k===chan);if(!c)chan=null;
+ $('chead').hidden=$('seg').hidden=!c;$('cfoot').innerHTML='';
+ $('count').textContent=db.ch.length+(db.ch.length===1?' channel':' channels');
+ if(!c){
+  $('clist').className='stack';
+  $('clist').innerHTML=db.ch.map((c,i)=>`<button class="card ch c${i%4}" data-chan="${esc(c.k)}">${avatar(c)}<span><h3>${cname(c)}</h3><span class="by">${c.k[0]==='@'?esc(c.k):'Open channel'}</span></span></button>`).join('')||empty('Save your favorite channels','Paste a channel link, or share a channel from YouTube. Its newest videos open right here.');
+  return;
+ }
+ const d=D[chan]||{videos:{v:[]},shorts:{v:[]}},l=d[seg],v=l.v.map(x=>peek.get(x.id)).filter(Boolean);
+ $('chead').innerHTML=`${avatar(c)}<h3>${cname(c)}</h3><div class="acts"><button data-cact="back">All channels</button><button data-cact="yt">Open in YouTube</button><button class="bare" data-cact="del">Remove</button></div>`;
+ $('seg').innerHTML=['videos','shorts'].map(g=>`<button data-seg="${g}" aria-pressed="${seg===g}">${g==='videos'?'Videos':'Shorts'}</button>`).join('');
+ $('clist').className=seg==='shorts'?'shorts':'stack';
+ $('clist').innerHTML=v.map(seg==='shorts'?short:row).join('')||empty(d.busy?'Loading…':d.err?'No list yet':'Nothing here',d.busy?'Getting the newest videos.':d.err||`This channel has no ${seg}.`);
+ $('cfoot').innerHTML=(d.err&&v.length?`<p>${esc(d.err)}</p>`:'')+(d.busy?'':`<div class="acts">${d.err?'<button class="main" data-cact="retry">Try again</button>':''}${l.next?'<button class="main" data-cact="more">Load more</button>':''}<button data-cact="key">${key()?'Change YouTube key':'Show every video'}</button></div>`)+(!key()&&v.length?'<p class="by">Showing the newest videos. Add a free YouTube key to see them all.</p>':'');
+}
+const openCh=k=>{chan=k;seg='videos';history.pushState({ch:k},'');draw();scrollTo(0,0);if(!D[k]?.ok)load(k)};
+addEventListener('popstate',()=>{chan=history.state?.ch||null;if(tab==='channels')draw()});
+$('chs').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const t=b.dataset;
+ if(t.chan)openCh(t.chan);
+ else if(t.seg){seg=t.seg;drawCh()}
+ else if(t.keep){const x=peek.get(t.keep);if(x&&!get(x.id)){keep(x);b.textContent='Saved';b.disabled=true;toast(x.sh?'Saved to Shorts.':'Saved to To watch.')}}
+ else if(t.cact==='back')history.state?.ch?history.back():(chan=null,draw());
+ else if(t.cact==='yt'){const a=document.createElement('a');a.href=chUrl(db.ch.find(c=>c.k===chan));a.target='_blank';a.rel='noopener';a.click()}
+ else if(t.cact==='del'){const i=db.ch.findIndex(c=>c.k===chan),c=db.ch[i];db.ch.splice(i,1);chan=null;history.replaceState(null,'');store();draw();toast('Channel removed.','Undo',()=>{db.ch.splice(i,0,c);store();draw()})}
+ else if(t.cact==='retry')load(chan);else if(t.cact==='more')load(chan,true);
+ else if(t.cact==='key'){$('ykey').value=key();$('keyd').returnValue='';$('keyd').showModal()}
+};
+$('keyd').onclose=()=>{if($('keyd').returnValue!=='ok')return;try{const v=$('ykey').value.trim();v?localStorage.setItem('orbite.key',v):localStorage.removeItem('orbite.key')}catch{}if(chan)load(chan)};
+const keep=x=>{const o={...x,at:Date.now(),made:Date.now()};db.v.push(o);store();draw();return o};
+
 function draw(){
- const n=db.v.filter(active).length;
- document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.tab==='todo')b.textContent='To watch'+(n?' '+n:'')});
- $('today').hidden=tab!=='today';$('lib').hidden=tab==='today';$('count').hidden=tab==='today';$('shuffle').hidden=tab!=='today'||n<4;
+ const n=db.v.filter(long).length,ns=db.v.filter(x=>active(x)&&x.sh).length;
+ document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.tab==='todo')b.textContent='To watch'+(n?' '+n:'');if(b.dataset.tab==='shorts')b.textContent='Shorts'+(ns?' '+ns:'')});
+ $('today').hidden=tab!=='today';$('chs').hidden=tab!=='channels';$('lib').hidden=tab==='today'||tab==='channels';$('count').hidden=tab==='today';$('shuffle').hidden=tab!=='today'||n<4;
  if(tab==='today'){
   choose();
   const p=db.picks.map(get).filter(active);
   // 첫 번째 추천이 맨 앞(아래) 카드로 온다
   $('deck').innerHTML=p.length?p.slice(1).reverse().map(row).join('')+front(p[0])
    :db.picks.length?empty("You finished today's picks.",'Want more? Choose one from To watch. New picks arrive tomorrow.')
+   :db.v.length?empty('No videos for today','Paste a link to add one.'+(ns?' Your shorts are in the Shorts tab.':''))
    :empty('Start with the links in your chat','Paste one link, or a whole conversation. Only the YouTube videos are saved.');
-  const old=db.v.filter(x=>x.s==='todo'&&Date.now()-x.at>30*DAY).sort((a,b)=>a.at-b.at),x=old[0];
+  const old=db.v.filter(x=>x.s==='todo'&&!x.sh&&Date.now()-x.at>30*DAY).sort((a,b)=>a.at-b.at),x=old[0];
   $('stale').hidden=!x;
   if(x)$('stale').innerHTML=`<h3>Still want to watch this?</h3><p>${old.length} ${old.length===1?'video has':'videos have'} been waiting over 30 days.</p><div class="row"><div class="t"><h3>${name(x)}</h3>${info(x)}</div>${pic(x)}</div><div class="acts"><button class="main" data-do="again" data-id="${x.id}">Keep it</button><button data-do="keep" data-id="${x.id}">Shelve it</button></div>`;
- }else{
-  const q=$('q').value.trim().normalize('NFC').toLowerCase(),here=db.v.filter(x=>tab==='todo'?active(x):x.s===tab);
+ }else if(tab==='channels')drawCh();
+ else{
+  const q=$('q').value.trim().normalize('NFC').toLowerCase(),here=db.v.filter(x=>tab==='todo'?long(x):tab==='shorts'?active(x)&&x.sh:x.s===tab);
   if(cat!=='-'&&!db.cats.some(c=>c.id===cat))cat='';
   // 검색어가 있으면 상태와 상관없이 모든 영상에서 찾는다. 띄어 쓴 단어는 모두 들어 있어야 한다
   const pool=q?db.v:here,inCat=(x,c)=>!c||(c==='-'?!catOf(x):x.g===c),words=q.split(/\s+/);
@@ -291,11 +415,12 @@ function draw(){
   $('chips').innerHTML=(db.cats.length?chip('','All')+db.cats.map(c=>chip(c.id,c.name)).join('')+chip('-','No category'):'')+`<button class="line" data-cat="edit">${db.cats.length?'Edit categories':'+ New category'}</button>`;
   const v=all.slice().sort((a,b)=>$('sort').value==='new'?b.made-a.made:a.made-b.made);
   $('count').textContent=all.length+(all.length===1?' video':' videos');
-  $('list').innerHTML=v.map(row).join('')||(q?empty('No matches',cat?'Try another word, or choose All.':'Try another word.'):cat?empty('Nothing in this category','Paste a link here to save it to this category.'):empty('Nothing here yet',{todo:'Videos you save appear here.',done:'Videos you finish appear here.',kept:"Put videos here when you don't plan to watch them soon."}[tab]));
+  const grid=tab==='shorts'&&!q;$('list').className=grid?'shorts':'stack';
+  $('list').innerHTML=v.map(grid?short:row).join('')||(q?empty('No matches',cat?'Try another word, or choose All.':'Try another word.'):cat?empty('Nothing in this category','Paste a link here to save it to this category.'):empty('Nothing here yet',{todo:'Videos you save appear here.',shorts:'Paste a YouTube Shorts link and it lands here.',done:'Videos you finish appear here.',kept:"Put videos here when you don't plan to watch them soon."}[tab]));
  }
 }
 // 큰 썸네일이 없는 영상은 유튜브가 120px 회색 그림을 준다 → 작은 썸네일로 교체
-const swap=e=>{const i=e.target;if(i.tagName!=='IMG')return;if(e.type==='error'||i.naturalWidth===120){if(i.src.includes('maxres'))i.src=i.src.replace('maxresdefault','hqdefault');else if(e.type==='error')i.style.visibility='hidden'}};
+const swap=e=>{const i=e.target;if(i.tagName!=='IMG')return;if(e.type==='error'||i.naturalWidth===120){if(/maxres|oar/.test(i.src))i.src=i.src.replace(/maxresdefault|oardefault/,'hqdefault');else if(e.type==='error')i.style.visibility='hidden'}};
 addEventListener('load',swap,true);addEventListener('error',swap,true);
 
 function move(id,s,msg){
@@ -311,15 +436,43 @@ const loadApi=()=>api??=new Promise((ok,no)=>{
 });
 // 손동작: 영상 위에 투명한 층을 깔아 터치를 받는다.
 // 광고 중이거나 영상이 아직 안 움직이면 층을 꺼서 '광고 건너뛰기' 같은 유튜브 버튼이 눌리게 한다.
-// 멈췄을 때는 가운데만 받아서 위아래의 유튜브 설정, 자막, 재생 막대를 그대로 쓸 수 있다.
 let eye,seen={t:-1,at:0};
 function watch(){
  const l=$('touch');if(!l)return;
  let st=-1,t=0;try{st=player.getPlayerState();t=player.getCurrentTime()||0}catch{}
  const now=Date.now();
  if(Math.abs(t-seen.t)>.02)seen={t,at:now};
- l.classList.toggle('paused',st===2);
- l.classList.toggle('off',!(t>0&&(st===2||st===3||(st===1&&now-seen.at<1300))));
+ const live=t>0&&(st===2||st===3||(st===1&&now-seen.at<1300));
+ l.classList.toggle('off',!live);
+ if(!live)show(false);
+ else if(st===2)show(true);
+ if(live&&!drag){let d=0;try{d=player.getDuration()||0}catch{}paint(t,d)}
+ const ic=st===2?'play':'pause';if($('big')&&$('big').dataset.i!==ic){$('big').dataset.i=ic;$('big').setAttribute('aria-label',ic==='play'?'Play':'Pause');$('big').innerHTML=ICON[ic]}
+}
+// 재생 버튼, 시간, 끌어서 옮기는 막대, 전체화면 버튼
+const ICON={play:'<svg width="30" height="30" viewBox="0 0 20 20" fill="currentColor"><path d="M5.500 2.800v14.400a1 1 0 0 0 1.500.9l11-7.200a1 1 0 0 0 0-1.800L7 1.900a1 1 0 0 0-1.500.9z"/></svg>',pause:'<svg width="30" height="30" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="2.500" width="4.500" height="15" rx="1.200"/><rect x="11.500" y="2.500" width="4.500" height="15" rx="1.200"/></svg>',
+ full:'<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.500V3h4.500M12.500 3H17v4.500M17 12.500V17h-4.500M7.500 17H3v-4.500"/></svg>'};
+const clock=n=>{n=Math.max(0,Math.floor(n));const h=Math.floor(n/3600),m=Math.floor(n/60)%60,c=String(n%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${c}`:`${m}:${c}`};
+let drag=false,hide;
+const paint=(t,d)=>{const b=$('bar');if(!b)return;b.max=Math.max(1,Math.floor(d));if(!drag)b.value=t;b.style.setProperty('--p',(d?Math.min(100,t/d*100):0)+'%');b.setAttribute('aria-valuetext',clock(t)+' of '+clock(d));$('now').textContent=clock(t);$('all').textContent=clock(d)};
+function show(on){
+ const u=$('ui');if(!u)return;clearTimeout(hide);u.classList.toggle('on',on);
+ // 재생 중이면 3초 뒤 저절로 사라진다. 막대를 끄는 동안과 멈췄을 때는 그대로 둔다
+ if(on)hide=setTimeout(()=>{let st=1;try{st=player.getPlayerState()}catch{}if(!drag&&st!==2)show(false)},3000);
+}
+function controls(){
+ const u=document.createElement('div');u.id='ui';drag=false;
+ u.innerHTML=`<button id="big" type="button"></button><div class="low"><span id="now">0:00</span><input id="bar" type="range" min="0" max="1" step="1" value="0" aria-label="Position in video"><span id="all">0:00</span><button id="ufull" type="button" aria-label="Full screen">${ICON.full}</button></div>`;
+ const q=i=>u.querySelector('#'+i),b=q('bar');let sent=0;
+ q('big').onclick=()=>{try{player.getPlayerState()===2?player.playVideo():player.pauseVideo()}catch{}show(true);setTimeout(watch,120)};
+ q('ufull').onclick=()=>{full()===$('frame')?leaveFull():goFull()};q('ufull').hidden=!canFull();
+ b.oninput=()=>{
+  drag=true;clearTimeout(hide);const t=+b.value;paint(t,+b.max);
+  if(Date.now()-sent>250){sent=Date.now();try{player.seekTo(t,false)}catch{}}
+ };
+ b.onchange=()=>{try{player.seekTo(Math.min(+b.value,+b.max-1),true)}catch{}seen={t:-1,at:Date.now()};setTimeout(()=>{drag=false},350);show(true)};
+ b.onpointercancel=()=>{drag=false;show(true)};
+ return u;
 }
 function touchLayer(){
  const l=document.createElement('div');l.id='touch';l.className='off';l.setAttribute('aria-hidden','true');seen={t:-1,at:0};
@@ -338,41 +491,48 @@ function touchLayer(){
   // 이어서 계속 두드리면 20초, 30초로 늘어난다
   if(last.side===side&&now-last.at<(sum?650:300)){clearTimeout(one);last={at:now,side};jump(side);return}
   last={at:now,side};if(sum){sum=0}
-  clearTimeout(one);one=setTimeout(()=>{try{player.getPlayerState()===2?player.playVideo():player.pauseVideo()}catch{}},300);
+  clearTimeout(one);one=setTimeout(()=>{let st=1;try{st=player.getPlayerState()}catch{}show(st===2||!$('ui').classList.contains('on'))},300);
  };
  l.onpointerdown=e=>{if(!e.isPrimary){from=null;return}from={x:e.clientX,y:e.clientY};try{l.setPointerCapture(e.pointerId)}catch{}};
- l.onpointermove=e=>{if(!from||!e.isPrimary)return;const dy=e.clientY-from.y,ok=full()===$('frame')?dy>0:dy<0;vid().style.transform=ok&&Math.abs(dy)>8?`translateY(${Math.max(-40,Math.min(40,dy*.3))}px)`:''};
+ l.onpointermove=e=>{if(!from||!e.isPrimary)return;const dy=e.clientY-from.y,ok=full()===$('frame')?dy>0||!!nextShort():dy<0;vid().style.transform=ok&&Math.abs(dy)>8?`translateY(${Math.max(-40,Math.min(40,dy*.3))}px)`:''};
  l.onpointercancel=()=>{from=null;vid().style.transform=''};
  l.onpointerup=e=>{
   if(!from||!e.isPrimary)return;const dx=e.clientX-from.x,dy=e.clientY-from.y;from=null;vid().style.transform='';
-  if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.2){dy<0?goFull():leaveFull();return}
+  if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.2){if(dy>0)leaveFull();else if(full()!==$('frame'))goFull();else{const n=nextShort();if(n)play(n)}return}
   if(Math.hypot(dx,dy)<14)tap(e);
  };
  return l;
 }
 function mark(){
- const x=get(playing);let t=0;try{t=Math.floor(player?.getCurrentTime?.()||0)}catch{}
+ const x=cur(playing);let t=0;try{t=Math.floor(player?.getCurrentTime?.()||0)}catch{}
  if(!x||t<5)return;
- x.p=t;try{x.d=Math.floor(player.getDuration())||x.d||0}catch{}if(x.s==='todo'){x.s='watching';x.at=Date.now()}store();
+ x.p=t;try{x.d=Math.floor(player.getDuration())||x.d||0}catch{}if(!get(x.id))return;if(x.s==='todo'){x.s='watching';x.at=Date.now()}store();
 }
+const HINT=$('phint').textContent;
+// 쇼츠 이어 보기: Shorts 탭에 보이던 순서대로
+let queue=[];
+const nextShort=()=>{const i=queue.indexOf(playing);return i<0?null:queue.slice(i+1).find(id=>{const x=get(id);return x?active(x):peek.has(id)})||null};
 function play(id){
- const x=get(id);if(!x)return;
+ const x=cur(id);if(!x)return;$('pdone').textContent=get(id)?'Watched':'Save';
  if(!/^https?:$/.test(location.protocol))return open_(id);
- playing=id;player=null;
+ if($('play').open)mark();clearInterval(tick);clearInterval(eye);playing=id;player=null;$('play').classList.toggle('sh',!!x.sh);
+ $('phint').textContent=x.sh?'Swipe up for full screen, then up again for the next short. Swipe down to leave it. Tap for the time bar.':HINT;
  $('ptitle').textContent=x.t||'Untitled video';$('pby').textContent=x.c;$('pnote').textContent=x.n;$('perr').hidden=true;
- const f=document.createElement('iframe'),from=x.s==='watching'&&x.p?x.p:0;
+ const f=document.createElement('iframe'),from=(x.s==='watching'||!get(id))&&x.p?x.p:0;
  f.title=x.t||'YouTube video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}`;
- $('frame').replaceChildren(f,touchLayer());$('play').showModal();
+ f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}`;
+ $('frame').replaceChildren(f,touchLayer(),controls());if(!$('play').open)$('play').showModal();
  loadApi().then(()=>{
   if(playing!==id||!f.isConnected)return;
   player=new YT.Player(f,{events:{
-   onStateChange:e=>{if(playing!==id)return;if(e.data===0)finish();else if(e.data===2)mark();watch()},
+   onStateChange:e=>{if(playing!==id)return;if(e.data===0)ended();else if(e.data===2)mark();watch()},
    onError:()=>{if(playing===id)$('perr').hidden=false}}});
   tick=setInterval(mark,5000);clearInterval(eye);eye=setInterval(watch,400);
  }).catch(()=>{});
 }
-function finish(){const id=playing;playing=null;$('play').close();const x=get(id);if(x)x.p=0;move(id,'done','Moved to Watched.')}
+// 전체화면으로 쇼츠를 보다가 끝나면 다음 쇼츠로 넘어간다
+function ended(){const n=full()===$('frame')&&nextShort();if(!n)return finish();const x=cur(playing);if(get(playing))move(playing,'done');x.p=0;store();playing=null;play(n)}
+function finish(){const id=playing;playing=null;$('play').close();const x=cur(id);if(x)x.p=0;if(get(id))move(id,'done','Moved to Watched.')}
 $('play').onclose=()=>{clearInterval(eye);if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
 // 진짜 앱처럼 쓰기: 설치하면 주소창 없이 열린다. 설치 전에는 전체 화면 버튼으로 대신한다
 let ask2=null;
@@ -386,7 +546,7 @@ function appBar(){
  $('app').hidden=installed()||!!full()||Date.now()-off<7*DAY||(!web&&!canFull());
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask2=e});
-addEventListener('appinstalled',()=>{ask2=null;$('app').hidden=true;toast('Installed. Open Archive from your home screen.')});
+addEventListener('appinstalled',()=>{ask2=null;$('app').hidden=true;toast('Installed. Open Orbite from your home screen.')});
 $('install').onclick=async()=>{
  if(ask2){const e=ask2;ask2=null;try{await e.prompt()}catch{}return}
  const ua=navigator.userAgent;
@@ -402,14 +562,14 @@ $('later').onclick=()=>{try{localStorage.setItem('archive.later',Date.now())}cat
 const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $('pfull').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 async function goFull(){
- const f=$('frame'),x=get(playing);if(full()===f)return;
+ const f=$('frame'),x=cur(playing);if(full()===f)return;
  try{await (f.requestFullscreen?f.requestFullscreen({navigationUI:'hide'}):f.webkitRequestFullscreen())}catch{toast("Couldn't open full screen. Try the Full screen button.");return}
  try{await screen.orientation.lock(x?.sh?'portrait':'landscape')}catch{}
 }
 const leaveFull=()=>{if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})};
 $('pfull').onclick=goFull;
 document.addEventListener('fullscreenchange',()=>{if(full()!==$('frame'))try{screen.orientation.unlock()}catch{}appBar()});
-$('pdone').onclick=finish;$('pclose').onclick=()=>$('play').close();
+$('pdone').onclick=()=>{if(get(playing))return finish();const x=peek.get(playing);if(x){keep(x);$('pdone').textContent='Watched'}};$('pclose').onclick=()=>$('play').close();
 $('pout').onclick=()=>{const id=playing;$('play').close();open_(id)};
 
 function open_(id){
@@ -428,10 +588,10 @@ $('ask').onclose=()=>{const r=$('ask').returnValue,id=opened;opened=null;try{ses
  if(r)move(id,r,{done:'Moved to Watched.',kept:'Moved to Shelf.'}[r])};
 document.addEventListener('visibilitychange',comeBack);
 
-function edit(id){const x=get(id);if(!x)return;editing=id;$('etitle').value=x.t;$('enote').value=x.n;$('ecat').innerHTML='<option value="">No category</option>'+db.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+'<option value="+">+ New category</option>';$('ecat').value=catOf(x)?x.g:'';$('enew').value='';$('enewbox').hidden=true;$('estate').value=x.s;$('edit').returnValue='';$('edit').showModal()}
+function edit(id){const x=get(id);if(!x)return;editing=id;$('etitle').value=x.t;$('enote').value=x.n;$('ecat').innerHTML='<option value="">No category</option>'+db.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+'<option value="+">+ New category</option>';$('ecat').value=catOf(x)?x.g:'';$('enew').value='';$('enewbox').hidden=true;$('estate').value=x.s;$('etype').value=x.sh?'1':'';$('edit').returnValue='';$('edit').showModal()}
 $('edit').onclose=()=>{
  const r=$('edit').returnValue,x=get(editing);if(!x)return;
- if(r==='ok'){x.t=$('etitle').value.trim();x.n=$('enote').value.trim();x.g=$('ecat').value==='+'?makeCat($('enew').value)?.id||'':$('ecat').value;if($('estate').value!==x.s)move(x.id,$('estate').value);store();draw()}
+ if(r==='ok'){x.t=$('etitle').value.trim();x.n=$('enote').value.trim();x.sh=$('etype').value?1:0;x.g=$('ecat').value==='+'?makeCat($('enew').value)?.id||'':$('ecat').value;if($('estate').value!==x.s)move(x.id,$('estate').value);store();draw()}
  else if(r==='del'){const i=db.v.indexOf(x);db.v.splice(i,1);store();draw();toast('Deleted.','Undo',()=>{if(!get(x.id))db.v.splice(i,0,x);store();draw()})}
  else draw();
 };
@@ -467,13 +627,13 @@ $('chips').onclick=e=>{
  if(b.dataset.cat==='edit'){catErr();$('catname').value='';drawCats();$('cats').showModal();return}
  cat=b.dataset.cat;const l=$('chips').scrollLeft;draw();$('chips').scrollLeft=l;
 };
-$('find').onclick=()=>{if(tab==='today'){tab='todo';cat='';draw()}$('q').focus();scrollTo(0,0)};
+$('find').onclick=()=>{if(tab==='today'||tab==='channels'){tab='todo';chan=null;cat='';draw()}$('q').focus();scrollTo(0,0)};
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do],[data-tab]');if(!b)return;
- if(b.dataset.tab){tab=b.dataset.tab;$('q').value='';draw();scrollTo(0,0);return}
+ if(b.dataset.tab){tab=b.dataset.tab;chan=null;if(history.state?.ch)history.replaceState(null,'');$('q').value='';draw();b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);return}
  const id=b.dataset.id;
- ({open:()=>play(id),edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
+ ({open:()=>{queue=tab==='shorts'||(chan&&seg==='shorts')?[...document.querySelectorAll(chan?'#clist .pic':'#list .pic')].map(b=>b.dataset.id):[];play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
 });
 const label=()=>$('save').textContent=$('link').value.trim()?'Save':'Paste';
 $('link').oninput=label;
@@ -486,15 +646,16 @@ $('add').onsubmit=async e=>{
 };
 $('shuffle').onclick=()=>{choose(true);draw()};
 $('q').oninput=$('sort').onchange=draw;
-$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='archive-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='orbite-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
  try{
   const d=JSON.parse(await $('file').files[0].text());let n=0;if(!Array.isArray(d.v))throw 0;
   const map=new Map((Array.isArray(d.cats)?d.cats:[]).map(c=>[c?.id,makeCat(c?.name)?.id||'']));
   for(const x of d.v)if(x&&okId(x.id)&&!get(x.id)){db.v.push({id:x.id,t:String(x.t||''),c:String(x.c||''),n:String(x.n||''),g:map.get(x.g)||'',p:+x.p||0,d:+x.d||0,sh:x.sh?1:0,s:['todo','watching','done','kept'].includes(x.s)?x.s:'todo',at:+x.at||Date.now(),made:+x.made||Date.now()});n++}
+  for(const c of Array.isArray(d.ch)?d.ch:[])if(c&&okCh(c.k)&&!db.ch.some(o=>o.k===c.k))db.ch.push({k:c.k,cid:/^UC[\w-]{22}$/.test(c.cid)?c.cid:'',name:String(c.name||''),img:String(c.img||''),at:Date.now()});
   store();draw();toast(`Loaded ${n} ${n===1?'video':'videos'}.`);
- }catch{toast('That isn\'t an Archive backup file.')}
+ }catch{toast('That isn\'t an Orbite backup file.')}
  $('file').value='';
 };
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){db=JSON.parse(e.newValue);fix();if(!$('edit').open&&!$('cats').open)draw()}});
