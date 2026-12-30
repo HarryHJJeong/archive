@@ -119,7 +119,10 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 #ui.on{opacity:1;visibility:visible}#ui.on button,#ui.on input{pointer-events:auto}
 #play #ui button{background:none;color:#fff;padding:0;display:grid;place-items:center}
 #big{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;background:#0007!important}
-#ui .low{position:absolute;inset:auto 0 0;padding:0 6px 2px 16px;display:grid;grid-template-columns:auto 1fr auto 46px;gap:10px;align-items:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#ccrow{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}#ccrow b{font-size:15px;margin-right:4px}
+#play #ccrow button{padding:0 14px;font-size:15px}#play #ccrow button[aria-pressed=true]{background:var(--teal);color:#fff}
+#ui #ucc{width:auto;min-width:46px;font-size:13px;font-weight:750;white-space:nowrap}
+#ui .low{position:absolute;inset:auto 0 0;padding:0 6px 2px 16px;display:grid;grid-template-columns:auto 1fr auto auto 46px;gap:8px;align-items:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 #frame:fullscreen .low{padding:0 max(20px,env(safe-area-inset-right)) 14px max(24px,env(safe-area-inset-left));font-size:15px}
 #bar{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:46px;min-height:46px;margin:0;padding:0;background:none;border-radius:0;touch-action:none;cursor:pointer}
 #bar::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--lemon) var(--p),#ffffff70 var(--p))}
@@ -180,6 +183,7 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 <dialog id="play" aria-labelledby="ptitle"><div id="frame"></div><div class="in">
  <h3 id="ptitle"></h3><p class="by" id="pby"></p><p class="note" id="pnote"></p>
  <p id="perr" role="alert" hidden>This video can't be played here. Open it in YouTube instead.</p>
+ <div id="ccrow" role="group" aria-label="Captions"><b>Captions</b><button type="button" data-cc="off">Off</button><button type="button" data-cc="en">English</button><button type="button" data-cc="ko">Korean</button></div><p class="by" id="ccmsg" role="status" hidden></p>
  <p class="by" id="phint">Swipe up for full screen, down to leave it. Double-tap left or right to jump 10 seconds. Tap for the time bar.</p>
  <div class="acts"><button class="main" id="pfull">Full screen</button><button id="pdone">Watched</button><button id="pclose">Close</button><button class="bare" id="pout">Open in YouTube</button></div>
 </div></dialog>
@@ -462,9 +466,10 @@ function show(on){
 }
 function controls(){
  const u=document.createElement('div');u.id='ui';drag=false;
- u.innerHTML=`<button id="big" type="button"></button><div class="low"><span id="now">0:00</span><input id="bar" type="range" min="0" max="1" step="1" value="0" aria-label="Position in video"><span id="all">0:00</span><button id="ufull" type="button" aria-label="Full screen">${ICON.full}</button></div>`;
+ u.innerHTML=`<button id="big" type="button"></button><div class="low"><span id="now">0:00</span><input id="bar" type="range" min="0" max="1" step="1" value="0" aria-label="Position in video"><span id="all">0:00</span><button id="ucc" type="button"></button><button id="ufull" type="button" aria-label="Full screen">${ICON.full}</button></div>`;
  const q=i=>u.querySelector('#'+i),b=q('bar');let sent=0;
  q('big').onclick=()=>{try{player.getPlayerState()===2?player.playVideo():player.pauseVideo()}catch{}show(true);setTimeout(watch,120)};
+ q('ucc').onclick=()=>{setCC({off:'en',en:'ko',ko:'off'}[ccNow]);show(true)};
  q('ufull').onclick=()=>{full()===$('frame')?leaveFull():goFull()};q('ufull').hidden=!canFull();
  b.oninput=()=>{
   drag=true;clearTimeout(hide);const t=+b.value;paint(t,+b.max);
@@ -508,6 +513,36 @@ function mark(){
  if(!x||t<5)return;
  x.p=t;try{x.d=Math.floor(player.getDuration())||x.d||0}catch{}if(!get(x.id))return;if(x.s==='todo'){x.s='watching';x.at=Date.now()}store();
 }
+// 자막: 기본은 끔. 한국어 영상은 항상 꺼진 채로 시작하고, 외국 영상은 마지막에 고른 언어를 기억한다
+let ccNow='off',ccTry=0,ccT=[];
+const korean=x=>/[가-힣]/.test(x.t+' '+x.c);
+const ccPref=()=>{try{const v=localStorage.getItem('orbite.cc');return['en','ko'].includes(v)?v:'off'}catch{return'off'}};
+function ccPaint(){
+ document.querySelectorAll('[data-cc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cc===ccNow));
+ const u=$('ucc');if(u){u.textContent={off:'CC off',en:'CC EN',ko:'CC KO'}[ccNow];u.setAttribute('aria-label','Captions: '+{off:'off',en:'English',ko:'Korean'}[ccNow])}
+}
+function ccApply(){
+ if(!player||ccTry>12)return;
+ try{
+  const has=(player.getOptions?.()||[]).includes('captions');
+  if(ccNow==='off'){if(has){ccTry++;player.setOption('captions','track',{});player.unloadModule('captions')}return}
+  if(!has){ccTry++;player.loadModule('captions');return}
+  const l=player.getOption('captions','tracklist')||[],own=l.filter(t=>t.languageCode?.split('-')[0]===ccNow);
+  // 사람이 단 자막 → 자동 자막 → 다른 언어 자막을 번역 순서로 고른다
+  const pick=own.find(t=>t.kind!=='asr')||own[0],base=l.find(t=>t.languageCode?.startsWith('en')&&t.kind!=='asr')||l.find(t=>t.languageCode?.startsWith('en'))||l[0];
+  $('ccmsg').hidden=!!l.length;if(!l.length)$('ccmsg').textContent='No captions found for this video yet.';
+  if(!l.length)return;
+  const want=pick||{...base,translationLanguage:{languageCode:ccNow,languageName:ccNow==='ko'?'Korean':'English'}},now=player.getOption('captions','track')||{};
+  if(now.languageCode!==want.languageCode||now.kind!==want.kind||now.translationLanguage?.languageCode!==want.translationLanguage?.languageCode){ccTry++;player.setOption('captions','track',want)}
+ }catch{}
+}
+const ccRun=()=>{ccT.forEach(clearTimeout);ccT=[0,600,1600,3500].map(ms=>setTimeout(ccApply,ms))};
+function setCC(v){
+ ccNow=v;ccTry=0;$('ccmsg').hidden=true;const x=cur(playing);
+ if(x&&!korean(x))try{localStorage.setItem('orbite.cc',v)}catch{}
+ ccPaint();ccRun();
+}
+$('ccrow').onclick=e=>{const b=e.target.closest('[data-cc]');if(b)setCC(b.dataset.cc)};
 const HINT=$('phint').textContent;
 // 쇼츠 이어 보기: Shorts 탭에 보이던 순서대로
 let queue=[];
@@ -518,14 +553,16 @@ function play(id){
  if($('play').open)mark();clearInterval(tick);clearInterval(eye);playing=id;player=null;$('play').classList.toggle('sh',!!x.sh);
  $('phint').textContent=x.sh?'Swipe up for full screen, then up again for the next short. Swipe down to leave it. Tap for the time bar.':HINT;
  $('ptitle').textContent=x.t||'Untitled video';$('pby').textContent=x.c;$('pnote').textContent=x.n;$('perr').hidden=true;
+ ccNow=korean(x)?'off':ccPref();ccTry=0;let started=false;$('ccmsg').hidden=true;
  const f=document.createElement('iframe'),from=(x.s==='watching'||!get(id))&&x.p?x.p:0;
  f.title=x.t||'YouTube video';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
- f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}`;
- $('frame').replaceChildren(f,touchLayer(),controls());if(!$('play').open)$('play').showModal();
+ f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=0&controls=0&enablejsapi=1&start=${from}&origin=${encodeURIComponent(location.origin)}${ccNow==='off'?'':'&cc_load_policy=1&cc_lang_pref='+ccNow}`;
+ $('frame').replaceChildren(f,touchLayer(),controls());ccPaint();if(!$('play').open)$('play').showModal();
  loadApi().then(()=>{
   if(playing!==id||!f.isConnected)return;
   player=new YT.Player(f,{events:{
-   onStateChange:e=>{if(playing!==id)return;if(e.data===0)ended();else if(e.data===2)mark();watch()},
+   onApiChange:()=>{if(playing===id)ccApply()},
+   onStateChange:e=>{if(playing!==id)return;if(e.data===1&&!started){started=true;ccRun()}if(e.data===0)ended();else if(e.data===2)mark();watch()},
    onError:()=>{if(playing===id)$('perr').hidden=false}}});
   tick=setInterval(mark,5000);clearInterval(eye);eye=setInterval(watch,400);
  }).catch(()=>{});
@@ -533,7 +570,7 @@ function play(id){
 // 전체화면으로 쇼츠를 보다가 끝나면 다음 쇼츠로 넘어간다
 function ended(){const n=full()===$('frame')&&nextShort();if(!n)return finish();const x=cur(playing);if(get(playing))move(playing,'done');x.p=0;store();playing=null;play(n)}
 function finish(){const id=playing;playing=null;$('play').close();const x=cur(id);if(x)x.p=0;if(get(id))move(id,'done','Moved to Watched.')}
-$('play').onclose=()=>{clearInterval(eye);if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
+$('play').onclose=()=>{ccT.forEach(clearTimeout);clearInterval(eye);if(full()===$('frame'))(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{});mark();clearInterval(tick);playing=player=null;$('frame').replaceChildren();draw()};
 // 진짜 앱처럼 쓰기: 설치하면 주소창 없이 열린다. 설치 전에는 전체 화면 버튼으로 대신한다
 let ask2=null;
 const web=/^https?:$/.test(location.protocol);
