@@ -635,15 +635,14 @@ function drawSites(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-site],[data-sact],[data-akeep]');if(!b)return;const t=b.dataset;
- if(t.site){site=t.site;history.pushState({si:site},'');draw();scrollTo(0,0);if(!SD[site]?.v?.length)loadSite(site)}
+ if(t.site){site=t.site;draw();scrollTo(0,0);if(!SD[site]?.v?.length)loadSite(site)}
  else if(t.akeep){const x=aget(t.akeep);if(x)promote(x).then(()=>{draw();toast('Saved to To read.','Add category',()=>aedit(x.id))})}
- else if(t.sact==='back')history.state?.si?history.back():(site=null,draw());
+ else if(t.sact==='back'){site=null;draw()}
  else if(t.sact==='again'){delete lgAt[site];loadSite(site)}
  else if(t.sact==='logo')$('lgofile').click();
- else if(t.sact==='del'){const i=db.si.findIndex(x=>x.k===site),c=db.si[i];db.si.splice(i,1);site=null;history.replaceState(null,'');store();draw();toast('Site removed.','Undo',()=>{db.si.splice(i,0,c);store();draw()})}
+ else if(t.sact==='del'){const i=db.si.findIndex(x=>x.k===site),c=db.si[i];db.si.splice(i,1);site=null;store();draw();toast('Site removed.','Undo',()=>{db.si.splice(i,0,c);store();draw()})}
 });
 $('lgofile').onchange=()=>{const f=$('lgofile').files[0];if(f&&site)setLogo(f,site);$('lgofile').value=''};
-addEventListener('popstate',()=>{if(!$('reader').open){site=history.state?.si||null;if(tab==='articles')draw()}});
 function drawArts(){
  if(cat!=='-'&&!db.cats.some(c=>c.id===cat))cat='';
  const here=db.ar.filter(x=>(x.s==='done')===(aseg==='done')),inC=(x,c)=>!c||(c==='-'?!catOf(x):x.g===c),v=here.filter(x=>inC(x,cat)).sort((a,b)=>b.made-a.made);
@@ -801,16 +800,15 @@ function drawCh(){
  $('clist').innerHTML=v.map(seg==='shorts'?short:row).join('')||empty(d.busy?'Loading…':d.err?'No list yet':'Nothing here',d.busy?'Getting the newest videos.':d.err||`This channel has no ${seg}.`);
  $('cfoot').innerHTML=(d.err&&v.length?`<p>${esc(d.err)}</p>`:'')+(d.busy?'':`<div class="acts">${d.err?'<button class="main" data-cact="retry">Try again</button>':''}${l.next?'<button class="main" data-cact="more">Load more</button>':''}<button data-cact="key">${key()?'Change YouTube key':'Show every video'}</button></div>`)+(!key()&&v.length?'<p class="by">Showing the newest videos. Add a free YouTube key to see them all.</p>':'');
 }
-const openCh=k=>{chan=k;seg='videos';history.pushState({ch:k},'');draw();scrollTo(0,0);if(!D[k]?.ok)load(k)};
-addEventListener('popstate',()=>{chan=history.state?.ch||null;if(tab==='channels')draw()});
+const openCh=k=>{chan=k;seg='videos';draw();scrollTo(0,0);if(!D[k]?.ok)load(k)};
 $('chs').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;const t=b.dataset;
  if(t.chan)openCh(t.chan);
  else if(t.seg){seg=t.seg;drawCh()}
  else if(t.keep){const x=peek.get(t.keep);if(x&&!get(x.id)){keep(x);b.textContent='Saved';b.disabled=true;toast(x.sh?'Saved to Shorts.':'Saved to To watch.')}}
- else if(t.cact==='back')history.state?.ch?history.back():(chan=null,draw());
+ else if(t.cact==='back'){chan=null;draw()}
  else if(t.cact==='yt'){const a=document.createElement('a');a.href=chUrl(db.ch.find(c=>c.k===chan));a.target='_blank';a.rel='noopener';a.click()}
- else if(t.cact==='del'){const i=db.ch.findIndex(c=>c.k===chan),c=db.ch[i];db.ch.splice(i,1);chan=null;history.replaceState(null,'');store();draw();toast('Channel removed.','Undo',()=>{db.ch.splice(i,0,c);store();draw()})}
+ else if(t.cact==='del'){const i=db.ch.findIndex(c=>c.k===chan),c=db.ch[i];db.ch.splice(i,1);chan=null;store();draw();toast('Channel removed.','Undo',()=>{db.ch.splice(i,0,c);store();draw()})}
  else if(t.cact==='retry')load(chan);else if(t.cact==='more')load(chan,true);
  else if(t.cact==='key'){$('ykey').value=key();$('keyd').returnValue='';$('keyd').showModal()}
 };
@@ -843,7 +841,35 @@ $('today').addEventListener('click',e=>{
  else{tab=b.dataset.lob;site=null;aseg='todo';$('q').value='';draw();scrollTo(0,0)}
 });
 
+// --- 뒤로가기: 열린 것(창, 검색, 채널·사이트, 탭)의 개수만큼 방문 기록을 쌓아 두고, 뒤로 갈 때마다 맨 위 하나를 닫는다
+const openD=[];let goingBack=0;
+const depth=()=>(tab!=='today')+!!(chan||site)+!!$('q').value.trim()+openD.length;
+function closeTop(){
+ if(openD.length){openD[openD.length-1].close();openD.pop()}
+ else if($('q').value.trim()){$('q').value='';$('q').blur();draw()}
+ else if(chan||site){chan=site=null;draw();scrollTo(0,0)}
+ else if(tab!=='today'){tab='today';draw();scrollTo(0,0)}
+}
+function syncBack(){
+ if(goingBack)return;
+ const want=depth();let have=history.state?.d||0;
+ while(have<want)history.pushState({d:++have},'');
+ if(have>want){goingBack=setTimeout(()=>{goingBack=0;syncBack()},700);history.go(want-have)}
+}
+addEventListener('popstate',()=>{
+ clearTimeout(goingBack);goingBack=0;const to=history.state?.d||0;
+ for(let i=0;i<9&&depth()>to;i++)closeTop();
+ if(depth()<to)history.replaceState({d:depth()},'');
+ syncBack();
+});
+const seeD=new MutationObserver(l=>{
+ for(const {target:t} of l){const i=openD.indexOf(t);if(t.open&&i<0)openD.push(t);else if(!t.open&&i>=0)openD.splice(i,1)}
+ syncBack();
+});
+document.querySelectorAll('dialog').forEach(d=>seeD.observe(d,{attributes:true,attributeFilter:['open']}));
+
 function draw(){
+ queueMicrotask(syncBack);
  document.body.dataset.view=tab;
  const n=db.v.filter(long).length,ns=db.v.filter(x=>active(x)&&x.sh).length;
  document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.tab==='todo')b.textContent='To watch'+(n?' '+n:'');if(b.dataset.tab==='articles'){const k=db.ar.filter(x=>x.s!=='done').length;b.textContent='Articles'+(k?' '+k:'')}if(b.dataset.tab==='shorts')b.textContent='Shorts'+(ns?' '+ns:'')});
@@ -1188,7 +1214,7 @@ $('find').onclick=()=>{if(['today','channels','articles'].includes(tab)){tab='to
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do],[data-tab]');if(!b)return;
- if(b.dataset.tab){tab=b.dataset.tab;chan=null;site=null;if(history.state?.ch||history.state?.si)history.replaceState(null,'');$('q').value='';draw();b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);return}
+ if(b.dataset.tab){tab=b.dataset.tab;chan=null;site=null;$('q').value='';draw();b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);return}
  const id=b.dataset.id;
  ({open:()=>{queue=[...document.querySelectorAll(tab==='channels'?'#clist .pic':tab==='today'?'.ls .pic':'#list .pic')].map(b=>b.dataset.id).filter(i=>cur(i)?.sh);play(id)},edit:()=>edit(id),done:()=>move(id,'done','Moved to Watched.'),keep:()=>move(id,'kept','Moved to Shelf.'),again:()=>move(id,'todo','Kept in To watch.')})[b.dataset.do]();
 });
