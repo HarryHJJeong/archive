@@ -150,6 +150,7 @@ dialog label>*{margin-top:5px;font-size:16px;color:var(--on)}
 #perr{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--orange)}
 @media(orientation:landscape) and (max-height:520px){#play{width:100%;height:100dvh;border-radius:0}#frame{height:100dvh;width:100%;aspect-ratio:auto}}
 .letter{display:grid;place-items:center;width:100%;height:100%;font-size:44px;font-weight:800;background:var(--on);color:var(--lemon)}
+.lgo{border-radius:18px;background:#fff;color:var(--teal)}.lgo img{object-fit:contain;padding:9px}.shd{display:flex;align-items:center;gap:14px;flex:1 1 100%;margin-bottom:6px}.shd h3{font-size:26px;line-height:1.2;letter-spacing:-.03em}.shd .av{box-shadow:inset 0 0 0 2px var(--mist);flex:none}
 .chips:empty{display:none}
 #ahead{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}#ahead button[aria-pressed=true]{background:var(--teal);color:#fff}
 #reader{--rb:#fff;--rt:var(--on);--rh:var(--teal);--rc:var(--lemon);--rct:var(--teal);--rm:var(--mist);--fs:18px;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;background:var(--rb);color:var(--rt);overflow:auto;overscroll-behavior:contain}
@@ -270,7 +271,7 @@ mark{background:var(--lemon);color:var(--on);padding:.06em 0;cursor:pointer}
    <div class="acts"><button id="export">Save backup</button><button id="import">Load backup</button></div>
    <input id="file" type="file" accept=".json,application/json" hidden></div>
  </section>
-<section id="arts" hidden><div id="ahead"></div><div class="chips" id="achips" role="group" aria-label="Categories"></div><div class="stack" id="alist"></div></section>
+<section id="arts" hidden><div id="ahead"></div><div class="chips" id="achips" role="group" aria-label="Categories"></div><div class="stack" id="alist"></div><input id="lgofile" type="file" accept="image/*" hidden></section>
  <section id="chs" hidden><div id="chead" hidden></div><div id="seg" hidden></div><div class="stack" id="clist"></div><div id="cfoot"></div></section>
 </main>
 <div id="dock"><div class="wrap"><form id="add">
@@ -588,7 +589,10 @@ async function loadSite(k){
   if(!j||(r.ok&&j.feed===undefined))throw Error('noapi');if(!r.ok)throw Error(j.error==='blocked'?'blocked':'net');
   const f=j.feed?parseFeed(j.feed,j.url):{items:[]},d=j.html?parse(j.html):null;
   c.name=(d?.querySelector('meta[property="og:site_name"]')?.content||f.name||d?.title||host(k)).trim().slice(0,60);
-  const ic=d?.querySelector('link[rel~="apple-touch-icon"],link[rel~="icon"]')?.getAttribute('href');try{c.img=ic?new URL(ic,j.url).href.replace(/^http:/,'https:'):c.img}catch{}
+  // 사이트가 알려주는 아이콘을 큰 것부터 모은다
+  if(d){const z=l=>/apple-touch/i.test(l.rel)?180:Math.max(0,...(l.getAttribute('sizes')||'').split(/\s+/).map(v=>parseInt(v)||0))||(/svg/i.test(l.type+l.getAttribute('href'))?150:32);
+   c.ics=[...d.querySelectorAll('link[rel*="icon" i][href]')].filter(l=>!/mask/i.test(l.rel)).sort((a,b)=>z(b)-z(a)).map(l=>{try{return new URL(l.getAttribute('href'),j.url).href.replace(/^http:/,'https:')}catch{return''}}).filter(u=>/^https:/.test(u)&&u.length<500).slice(0,3)}
+  delete lgAt[k];
   const seen=new Set(),list=[...f.items,...(d?pageLinks(j.html,j.url):[])];
   o.v=list.map(i=>{
    let u;try{u=arts(new URL(i.u,j.url).href)[0]}catch{}if(!u||!i.t||seen.has(u)||seen.has(i.t))return null;seen.add(u);seen.add(i.t);
@@ -601,14 +605,32 @@ async function loadSite(k){
  }catch(e){o.err={noapi:'Site lists need the newest “api” folder on your site.',blocked:"This site doesn't let apps read it. Try its newsletter or blog page.",net:"The site couldn't be reached. Try again in a moment."}[e.message]||'The list couldn’t be read.'}
  o.busy=false;store();if(tab==='articles')draw();
 }
+// 로고: 직접 넣은 그림 → 사이트에 적힌 아이콘 → 구글 → 덕덕고 순서로 찾고, 다 없으면 첫 글자
+const okPic=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');
+const letter=c=>esc((c.name||host(c.k))[0].toUpperCase());
+const logos=c=>{const h=host(c.k);return[okPic(c.logo)?c.logo:'',...(Array.isArray(c.ics)?c.ics:[c.img]).filter(u=>/^https:/.test(u||'')),`https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=128`,`https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`].filter(Boolean)};
+const lgAt={};
+const siteLogo=c=>{const l=logos(c),n=okPic(c.logo)?0:lgAt[c.k]||0;return`<span class="av lgo" data-l="${letter(c)}">${n<l.length?`<img alt="" referrerpolicy="no-referrer" data-lgo="${esc(c.k)}" data-n="${n}" src="${esc(l[n])}">`:letter(c)}</span>`};
+const lgoNext=e=>{
+ const i=e.target;if(i.tagName!=='IMG'||!i.dataset.lgo)return;
+ // 구글은 로고가 없으면 16px짜리 지구본을 준다. 너무 작은 그림도 다음 후보로 넘긴다
+ if(e.type==='load'&&(i.naturalWidth>16||i.src.startsWith('data:')))return;
+ const c=db.si.find(x=>x.k===i.dataset.lgo);if(!c)return;const l=logos(c),n=+i.dataset.n+1;lgAt[c.k]=n;
+ if(n<l.length){i.dataset.n=n;i.src=l[n]}else{const p=i.parentElement;p.textContent=p.dataset.l}
+};
+document.addEventListener('load',lgoNext,true);addEventListener('error',lgoNext,true);
+async function setLogo(f,k){
+ try{const b=await createImageBitmap(f),z=Math.min(1,160/Math.max(b.width,b.height)),v=document.createElement('canvas');v.width=Math.max(1,b.width*z);v.height=Math.max(1,b.height*z);v.getContext('2d').drawImage(b,0,0,v.width,v.height);
+  const c=db.si.find(x=>x.k===k);if(!c)return;c.logo=v.toDataURL('image/png');store();draw();toast('Logo changed.','Undo',()=>{delete c.logo;store();draw()})}catch{toast("That image couldn't be read.")}
+}
 function drawSites(){
  const c=db.si.find(x=>x.k===site);if(!c)site=null;$('achips').innerHTML='';
  if(!c){
   $('count').textContent=db.si.length+(db.si.length===1?' site':' sites');
-  $('alist').innerHTML=db.si.map((c,i)=>{const o=SD[c.k];return`<button class="card ch c${i%4}" data-site="${esc(c.k)}"><span class="av" style="border-radius:18px">${/^https:/.test(c.img)?`<img alt="" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff" src="${esc(c.img)}">`:esc((c.name||host(c.k))[0].toUpperCase())}</span><span><h3>${esc(c.name||host(c.k))}</h3><span class="by">${esc(host(c.k))}${o?.busy?', loading':o?.v?.length?', '+o.v.length+' articles':''}</span></span></button>`}).join('')||empty('Follow your favorite sites','Paste a home page or a topic page, such as hbr.org. Its newest articles open right here.');return;
+  $('alist').innerHTML=db.si.map((c,i)=>{const o=SD[c.k];return`<button class="card ch c${i%4}" data-site="${esc(c.k)}">${siteLogo(c)}<span><h3>${esc(c.name||host(c.k))}</h3><span class="by">${esc(host(c.k))}${o?.busy?', loading':o?.v?.length?', '+o.v.length+' articles':''}</span></span></button>`}).join('')||empty('Follow your favorite sites','Paste a home page or a topic page, such as hbr.org. Its newest articles open right here.');return;
  }
  const o=SD[site]||{v:[]},v=o.v.map(aget).filter(Boolean);$('count').textContent=v.length+' articles';
- $('ahead').innerHTML=`<h3 style="flex:1 1 100%;font-size:26px;letter-spacing:-.03em;padding:4px 6px">${esc(c.name||host(c.k))}</h3><button data-sact="back">All sites</button><button data-sact="again">Refresh</button><a class="orig" style="background:var(--mist)" target="_blank" rel="noopener noreferrer" href="${esc(c.k)}">Open site</a><button class="bare" data-sact="del">Remove</button>`;
+ $('ahead').innerHTML=`<div class="shd">${siteLogo(c)}<h3>${esc(c.name||host(c.k))}</h3></div><button data-sact="back">All sites</button><button data-sact="again">Refresh</button><a class="orig" style="background:var(--mist)" target="_blank" rel="noopener noreferrer" href="${esc(c.k)}">Open site</a><button data-sact="logo">Change logo</button><button class="bare" data-sact="del">Remove</button>`;
  $('alist').innerHTML=v.map(acard).join('')||empty(o.busy?'Loading…':'No list yet',o.busy?'Finding the newest articles.':o.err||'Tap Refresh to load the list.');
 }
 document.addEventListener('click',e=>{
@@ -616,9 +638,11 @@ document.addEventListener('click',e=>{
  if(t.site){site=t.site;history.pushState({si:site},'');draw();scrollTo(0,0);if(!SD[site]?.v?.length)loadSite(site)}
  else if(t.akeep){const x=aget(t.akeep);if(x)promote(x).then(()=>{draw();toast('Saved to To read.','Add category',()=>aedit(x.id))})}
  else if(t.sact==='back')history.state?.si?history.back():(site=null,draw());
- else if(t.sact==='again')loadSite(site);
+ else if(t.sact==='again'){delete lgAt[site];loadSite(site)}
+ else if(t.sact==='logo')$('lgofile').click();
  else if(t.sact==='del'){const i=db.si.findIndex(x=>x.k===site),c=db.si[i];db.si.splice(i,1);site=null;history.replaceState(null,'');store();draw();toast('Site removed.','Undo',()=>{db.si.splice(i,0,c);store();draw()})}
 });
+$('lgofile').onchange=()=>{const f=$('lgofile').files[0];if(f&&site)setLogo(f,site);$('lgofile').value=''};
 addEventListener('popstate',()=>{if(!$('reader').open){site=history.state?.si||null;if(tab==='articles')draw()}});
 function drawArts(){
  if(cat!=='-'&&!db.cats.some(c=>c.id===cat))cat='';
@@ -856,8 +880,8 @@ function draw(){
  }
 }
 // 큰 썸네일이 없는 영상은 유튜브가 120px 회색 그림을 준다 → 작은 썸네일로 교체
-const swap=e=>{const i=e.target;if(i.tagName!=='IMG')return;if(e.type==='error'||i.naturalWidth===120){if(/maxres|oar/.test(i.src))i.src=i.src.replace(/maxresdefault|oardefault/,'hqdefault');else if(e.type==='error')i.style.visibility='hidden'}};
-addEventListener('load',swap,true);addEventListener('error',swap,true);
+const swap=e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.lgo)return;if(e.type==='error'||i.naturalWidth===120){if(/maxres|oar/.test(i.src))i.src=i.src.replace(/maxresdefault|oardefault/,'hqdefault');else if(e.type==='error')i.style.visibility='hidden'}};
+document.addEventListener('load',swap,true);addEventListener('error',swap,true);
 
 function move(id,s,msg){
  const x=get(id);if(!x)return;const was={...x},d=new Date();
@@ -1193,7 +1217,7 @@ $('file').onchange=async()=>{
   for(const x of Array.isArray(d.ar)?d.ar:[])if(x&&/^a[\w]+$/.test(x.id)&&okUrl(x.u)&&!db.ar.some(o=>o.u===x.u||o.id===x.id)){
    const h=typeof d.body?.[x.id]==='string'?d.body[x.id]:'';if(h)await idb('put',x.id,h).catch(()=>{});
    db.ar.push({id:x.id,u:x.u,t:String(x.t||''),site:String(x.site||''),img:/^https:/.test(x.img)?String(x.img):'',ex:String(x.ex||''),min:+x.min||0,n:String(x.n||''),g:map.get(x.g)||'',s:x.s==='done'?'done':'todo',ok:h?1:0,pos:+x.pos||0,hl:(Array.isArray(x.hl)?x.hl:[]).map(h=>({a:+h.a||0,b:+h.b||0,q:String(h.q||'')})),at:+x.at||Date.now(),made:+x.made||Date.now()});n++}
-  for(const c of Array.isArray(d.si)?d.si:[])if(c&&okUrl(c.k)&&!db.si.some(o=>o.k===c.k))db.si.push({k:c.k,name:String(c.name||''),img:/^https:/.test(c.img)?String(c.img):'',at:Date.now()});
+  for(const c of Array.isArray(d.si)?d.si:[])if(c&&okUrl(c.k)&&!db.si.some(o=>o.k===c.k))db.si.push({k:c.k,name:String(c.name||''),img:/^https:/.test(c.img)?String(c.img):'',ics:(Array.isArray(c.ics)?c.ics:[]).filter(u=>/^https:/.test(u)).slice(0,3).map(String),...(okPic(c.logo)?{logo:c.logo}:{}),at:Date.now()});
   store();draw();toast(`Loaded ${n} ${n===1?'item':'items'}.`);
  }catch{toast('That isn\'t an Orbite backup file.')}
  $('file').value='';
